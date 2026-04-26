@@ -31,7 +31,6 @@ var logger = require('../config/logger');
 
 // Rate limit estricto para login
 var loginLimiter = rateLimit({
-  keyGenerator: function(req) { return req.ip + "_login"; },
   windowMs: 15 * 60 * 1000,
   max: 5,
   message: { error: 'Demasiados intentos. Espera 15 minutos.' },
