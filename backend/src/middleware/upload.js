@@ -1,14 +1,16 @@
 /* ============================================
-   DREAM DAY — Middleware: Upload con Cloudinary
+   DREAM DAY — Middleware: Upload con Sharp + Cloudinary
    
-   Usa Multer para recibir archivos y
-   Cloudinary para almacenarlos en la nube.
+   Flujo:
+   1. Multer recibe la imagen en memoria (buffer)
+   2. Sharp comprime y optimiza (max 1200px, WebP, 80%)
+   3. Buffer comprimido se sube a Cloudinary
    
-   Transformaciones automaticas:
-   - Original: max 1200px ancho, calidad 85%
-   - Thumbnail: 400px ancho, calidad 75% (para tarjetas)
+   Resultado: imágenes más livianas, subida más rápida,
+   menos uso de ancho de banda en Cloudinary.
    ============================================ */
 var multer = require('multer');
+var sharp = require('sharp');
 var cloudinary = require('../config/cloudinary');
 var logger = require('../config/logger');
 
@@ -30,35 +32,90 @@ var upload = multer({
   storage: storage,
   fileFilter: fileFilter,
   limits: {
-    fileSize: 5 * 1024 * 1024, // 5MB maximo
-    files: 5 // maximo 5 archivos por request
+    fileSize: 10 * 1024 * 1024, // 10MB maximo (antes de comprimir)
+    files: 5
   }
 });
 
 /**
- * Sube una imagen a Cloudinary con transformaciones
+ * Comprimir imagen con Sharp antes de subir a Cloudinary.
+ * - Redimensiona a max 1200px de ancho (mantiene proporción)
+ * - Convierte a WebP (mejor compresión que JPEG/PNG)
+ * - Calidad 80% (equilibrio entre calidad y peso)
+ * - Strip metadata (EXIF, GPS, etc.) para privacidad y peso
+ * 
+ * @param {Buffer} buffer - Buffer original de la imagen
+ * @returns {Buffer} - Buffer comprimido
+ */
+async function comprimirImagen(buffer) {
+  try {
+    var imagen = sharp(buffer);
+    var metadata = await imagen.metadata();
+
+    var tamanoOriginal = buffer.length;
+
+    var comprimida = await imagen
+      .resize({
+        width: 1200,
+        height: 1200,
+        fit: 'inside',            // No distorsionar, ajustar dentro del límite
+        withoutEnlargement: true  // No agrandar imágenes pequeñas
+      })
+      .webp({
+        quality: 80,
+        effort: 4                 // Balance entre velocidad y compresión
+      })
+      .rotate()                   // Auto-rotar según EXIF
+      .toBuffer();
+
+    var tamanoFinal = comprimida.length;
+    var reduccion = Math.round((1 - tamanoFinal / tamanoOriginal) * 100);
+
+    logger.info('Imagen comprimida con Sharp', {
+      context: {
+        original: Math.round(tamanoOriginal / 1024) + 'KB',
+        comprimida: Math.round(tamanoFinal / 1024) + 'KB',
+        reduccion: reduccion + '%',
+        formatoOriginal: metadata.format,
+        dimensionesOriginales: metadata.width + 'x' + metadata.height
+      }
+    });
+
+    return comprimida;
+  } catch (err) {
+    // Si Sharp falla, devolver el buffer original
+    logger.warn('Error comprimiendo imagen, usando original', {
+      error: err.message
+    });
+    return buffer;
+  }
+}
+
+/**
+ * Sube una imagen a Cloudinary con compresión previa.
  * Retorna { url, thumbnailUrl, publicId }
  */
-var subirACloudinary = function (fileBuffer, opciones) {
+var subirACloudinary = async function (fileBuffer, opciones) {
+  var carpeta = opciones.carpeta || 'dreamday/servicios';
+  var nombreBase = opciones.nombre || 'imagen';
+
+  // ★ Comprimir con Sharp antes de subir
+  var bufferComprimido = await comprimirImagen(fileBuffer);
+
+  // Limpiar nombre para URL
+  var nombreLimpio = nombreBase
+    .toLowerCase()
+    .replace(/\s+/g, '-')
+    .replace(/[^a-z0-9-]/g, '')
+    .substring(0, 50);
+
   return new Promise(function (resolve, reject) {
-    var carpeta = opciones.carpeta || 'dreamday/servicios';
-    var nombreBase = opciones.nombre || 'imagen';
-
-    // Limpiar nombre para URL
-    var nombreLimpio = nombreBase
-      .toLowerCase()
-      .replace(/\s+/g, '-')
-      .replace(/[^a-z0-9-]/g, '')
-      .substring(0, 50);
-
     var uploadStream = cloudinary.uploader.upload_stream(
       {
         folder: carpeta,
         public_id: nombreLimpio + '-' + Date.now(),
         resource_type: 'image',
-        transformation: [
-          { width: 1200, crop: 'limit', quality: 85, format: 'auto' }
-        ]
+        format: 'webp'  // Mantener WebP en Cloudinary
       },
       function (error, result) {
         if (error) {
@@ -73,7 +130,7 @@ var subirACloudinary = function (fileBuffer, opciones) {
             height: 300,
             crop: 'fill',
             quality: 75,
-            format: 'auto'
+            format: 'webp'
           });
 
           resolve({
@@ -88,7 +145,7 @@ var subirACloudinary = function (fileBuffer, opciones) {
       }
     );
 
-    uploadStream.end(fileBuffer);
+    uploadStream.end(bufferComprimido);
   });
 };
 
