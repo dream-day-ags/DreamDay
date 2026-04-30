@@ -45,10 +45,19 @@ function FormularioWizard() {
   var [modalBloqueo, setModalBloqueo] = useState(false);
 
   // Scroll al inicio cuando cambia de paso o al entrar a la página
+// Scroll al inicio cuando cambia de paso o al entrar a la página
   useEffect(function () {
+    // Desactivar restauración automática del navegador
+    if ('scrollRestoration' in history) {
+      history.scrollRestoration = 'manual';
+    }
+    // Scroll inmediato + con delay para garantizar
     window.scrollTo(0, 0);
     document.documentElement.scrollTop = 0;
     document.body.scrollTop = 0;
+    setTimeout(function () {
+      window.scrollTo(0, 0);
+    }, 50);
   }, [pasoActual]);
 
   // Estado del formulario completo
