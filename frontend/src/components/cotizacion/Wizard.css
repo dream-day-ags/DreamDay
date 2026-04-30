@@ -7,7 +7,7 @@
 .wizard {
   min-height: calc(100vh - var(--header-height));
   background: linear-gradient(135deg, var(--crema) 0%, var(--cafe-muy-claro) 100%);
-  padding: 2rem;
+  padding: 1rem 1rem 2rem;
 }
 
 .wizard-container {
@@ -18,7 +18,7 @@
 /* === Titulo === */
 .wizard-title {
   text-align: center;
-  margin-bottom: 2rem;
+  margin-bottom: 1.2rem;
 }
 
 .wizard-title h1 {
@@ -418,7 +418,7 @@
 /* === Responsive === */
 @media (max-width: 768px) {
   .wizard {
-    padding: 1rem;
+    padding: 0.8rem 0.8rem 1.5rem;
   }
 
   .wizard-content {
