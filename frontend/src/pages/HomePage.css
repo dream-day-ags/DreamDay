@@ -493,8 +493,14 @@
 }
 
 @media (max-width: 768px) {
+  .hero {
+    min-height: auto;
+    padding: 2rem 1.5rem 2.5rem;
+  }
+
   .hero-brand {
     font-size: 3.5rem;
+    margin-bottom: 0.5rem;
   }
 
   .hero-pretitle {
@@ -504,10 +510,12 @@
   .hero-tagline {
     font-size: 1rem;
     letter-spacing: 3px;
+    margin-bottom: 1.2rem;
   }
 
   .hero-description {
     font-size: 1rem;
+    margin-bottom: 1.5rem;
   }
 
   .decoration-1 {
@@ -538,6 +546,10 @@
 }
 
 @media (max-width: 480px) {
+  .hero {
+    padding: 1.5rem 1rem 2rem;
+  }
+
   .hero-brand {
     font-size: 2.8rem;
   }
