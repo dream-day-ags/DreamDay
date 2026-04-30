@@ -14,7 +14,7 @@
    Ej: Comida/Bebidas requieren 7 días de anticipación.
    ============================================ */
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import carritoStorage from '../../utils/carrito';
 import { showToast } from '../../utils/toast';
@@ -43,6 +43,13 @@ function FormularioWizard() {
   var [avisosDisponibilidad, setAvisosDisponibilidad] = useState([]);
   // Modal de bloqueo cuando intentan avanzar con servicios no disponibles
   var [modalBloqueo, setModalBloqueo] = useState(false);
+
+  // Scroll al inicio cuando cambia de paso o al entrar a la página
+  useEffect(function () {
+    window.scrollTo(0, 0);
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
+  }, [pasoActual]);
 
   // Estado del formulario completo
   var [formData, setFormData] = useState({
@@ -232,11 +239,21 @@ function FormularioWizard() {
     return true;
   }
 
+  // Scroll al inicio cuando cambia de paso
+  function scrollAlInicio() {
+    window.scrollTo(0, 0);
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
+    // También intentar con el contenedor principal
+    var main = document.querySelector('.main-content');
+    if (main) main.scrollTop = 0;
+  }
+
   // Avanzar al siguiente paso
   function siguiente() {
     if (validarPaso()) {
       setPasoActual(function (prev) { return prev + 1; });
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      scrollAlInicio();
       frontendLogger.info('Wizard: avance al paso ' + (pasoActual + 1));
     }
   }
@@ -244,7 +261,7 @@ function FormularioWizard() {
   // Retroceder al paso anterior
   function anterior() {
     setPasoActual(function (prev) { return prev - 1; });
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    scrollAlInicio();
   }
 
   // Enviar la cotización al backend
