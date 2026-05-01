@@ -78,14 +78,12 @@ function PasoFecha({ fecha, horaInicio, personas, servicios, onUpdate, onAvisosC
     return servicios.map(function (s) { return s.servicioId; });
   }, [servicios]);
 
-  // Generar opciones de hora (9:00 a 18:00)
+  // Generar opciones de hora (todo el día, cada 30 min)
   var horas = [];
-  for (var h = 9; h <= 18; h++) {
+  for (var h = 0; h <= 23; h++) {
     var hora = String(h).padStart(2, '0') + ':00';
     horas.push(hora);
-    if (h < 18) {
-      horas.push(String(h).padStart(2, '0') + ':30');
-    }
+    horas.push(String(h).padStart(2, '0') + ':30');
   }
 
   // ★ Verificar si la fecha seleccionada cumple la anticipación
@@ -244,6 +242,7 @@ function PasoFecha({ fecha, horaInicio, personas, servicios, onUpdate, onAvisosC
             value={horaInicio}
             onChange={function (e) { onUpdate('horaInicio', e.target.value); }}
           >
+            <option value="">Selecciona una hora</option>
             {horas.map(function (h) {
               return (
                 <option key={h} value={h}>{h} hrs</option>
