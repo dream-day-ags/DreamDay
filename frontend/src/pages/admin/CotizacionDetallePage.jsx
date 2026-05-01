@@ -259,7 +259,7 @@ export default function CotizacionDetallePage() {
           </div>
           <div className="det-info-item">
             <Clock size={16} />
-            <span>{evento.hora || '—'}</span>
+            <span>{evento.horaInicio || '—'}</span>
           </div>
           <div className="det-info-item">
             <Users size={16} />
