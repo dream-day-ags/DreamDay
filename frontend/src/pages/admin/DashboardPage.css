@@ -57,6 +57,8 @@
   grid-template-columns: 1fr 1fr;
   gap: 0.75rem;
   margin-bottom: 2rem;
+  max-width: 100%;
+  overflow: hidden;
 }
 
 .dash-stat-card {
@@ -281,11 +283,6 @@
 .badge-conflicto {
   background: rgba(155, 89, 182, 0.12);
   color: #8e44ad;
-}
-
-.badge-completada {
-  background: rgba(22, 160, 133, 0.12);
-  color: #16a085;
 }
 
 /* ── Aviso de permisos limitados (editor) ──────────────── */

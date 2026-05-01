@@ -3,6 +3,8 @@
   display: flex;
   min-height: 100vh;
   background: var(--crema);
+  overflow-x: hidden;
+  max-width: 100vw;
 }
 
 /* ===== SIDEBAR ===== */
@@ -19,6 +21,9 @@
   z-index: 1100;
   transition: left 0.3s ease;
   box-shadow: 4px 0 20px rgba(0, 0, 0, 0.2);
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
 }
 
 .admin-sidebar.open {
@@ -34,6 +39,7 @@
   background: rgba(61, 52, 49, 0.5);
   z-index: 1050;
   backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
 }
 
 .admin-sidebar-header {
@@ -195,6 +201,8 @@
   display: flex;
   flex-direction: column;
   min-height: 100vh;
+  overflow-x: hidden;
+  min-width: 0;
 }
 
 .admin-topbar {
@@ -240,6 +248,8 @@
 .admin-content {
   flex: 1;
   padding: 1rem;
+  overflow-x: hidden;
+  max-width: 100%;
 }
 
 /* ===== LOADING ===== */

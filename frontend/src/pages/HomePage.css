@@ -108,6 +108,7 @@
 .servicios-preview {
   padding: 6rem 2rem;
   background: var(--blanco);
+  scroll-margin-top: var(--header-height, 80px);
 }
 
 .section-header {
@@ -544,6 +545,31 @@
   .contacto {
     padding: 3rem 1rem;
   }
+
+  .servicios-grid-preview {
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 0.8rem;
+  }
+
+  .servicio-card-img {
+    height: 140px;
+  }
+
+  .categoria-pill {
+    padding: 0.6rem 1.2rem;
+    font-size: 0.82rem;
+    min-height: 40px;
+  }
+
+  .categoria-pill .emoji {
+    font-size: 1.1rem;
+  }
+
+  .categorias-scroll {
+    gap: 0.6rem;
+    padding: 0.8rem 0 1.2rem;
+    margin: 0 auto 2rem;
+  }
 }
 
 @media (max-width: 480px) {
@@ -561,7 +587,61 @@
   }
 
   .servicios-grid-preview {
-    grid-template-columns: 1fr;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.6rem;
+  }
+
+  .servicio-card-img {
+    height: 100px;
+  }
+
+  .servicio-card-img .placeholder-icon {
+    font-size: 2rem;
+  }
+
+  .servicio-card-body {
+    padding: 0.7rem;
+  }
+
+  .servicio-card-body h4 {
+    font-size: 0.85rem;
+    margin-bottom: 0.15rem;
+  }
+
+  .servicio-card-body .servicio-desc {
+    font-size: 0.7rem;
+    margin-bottom: 0.4rem;
+  }
+
+  .servicio-card-body .servicio-min {
+    font-size: 0.65rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .servicio-card-actions button {
+    font-size: 0.7rem;
+    padding: 0.45rem;
+    min-height: 36px;
+  }
+
+  .categoria-pill {
+    padding: 0.5rem 1rem;
+    font-size: 0.78rem;
+    min-height: 38px;
+  }
+
+  .categoria-pill .emoji {
+    font-size: 1rem;
+  }
+
+  .categorias-scroll {
+    gap: 0.5rem;
+    padding: 0.6rem 0 1rem;
+    margin: 0 auto 1.5rem;
+  }
+
+  .servicios-preview {
+    padding: 2rem 0.8rem;
   }
 
   .contacto-form {
