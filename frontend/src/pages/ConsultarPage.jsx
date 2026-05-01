@@ -1,302 +1,251 @@
 /* ============================================
-   DREAM DAY — Consultar Cotización por Código
+   DREAM DAY — Consultar Cotización
    Página pública: /mi-cotizacion
+   
+   Dos modos:
+   1. Por código de referencia
+   2. Por email con verificación de 6 dígitos
    ============================================ */
 import { useState } from 'react';
 import api from '../services/api';
 import frontendLogger from '../utils/frontendLogger';
-import {
-  Search,
-  Calendar,
-  Clock,
-  Users,
-  MapPin,
-  Package,
-  AlertCircle,
-  CheckCircle,
-  CheckCircle2,
-  MessageCircle,
-  XCircle,
-  HelpCircle,
-  Download
-} from 'lucide-react';
 import { generarPdfCotizacion } from '../utils/generarPdfCotizacion';
+import {
+  Search, Calendar, Clock, Users, MapPin, Package,
+  AlertCircle, CheckCircle, CheckCircle2, MessageCircle,
+  XCircle, Download, Mail, Hash, ArrowLeft, Send, Shield
+} from 'lucide-react';
 import './ConsultarPage.css';
 
 var ESTADOS_INFO = {
-  pendiente: {
-    icon: <Clock size={28} />,
-    label: 'Pendiente',
-    color: '#f39c12',
-    mensaje: 'Tu cotización ha sido recibida y está en espera de revisión. Te contactaremos pronto por WhatsApp.'
-  },
-  en_negociacion: {
-    icon: <MessageCircle size={28} />,
-    label: 'En negociación',
-    color: '#3498db',
-    mensaje: 'Nuestro equipo está revisando tu solicitud. Te contactaremos por WhatsApp para acordar los detalles y precios.'
-  },
-  confirmada: {
-    icon: <CheckCircle size={28} />,
-    label: 'Confirmada',
-    color: '#27ae60',
-    mensaje: '¡Tu evento está confirmado! Los servicios han sido reservados para tu fecha. Si tienes dudas, contáctanos por WhatsApp.'
-  },
-  rechazada: {
-    icon: <XCircle size={28} />,
-    label: 'Rechazada',
-    color: '#c0392b',
-    mensaje: 'Lamentablemente no pudimos aceptar esta solicitud. Puedes contactarnos por WhatsApp para más información o crear una nueva cotización.'
-  },
-  cancelada: {
-    icon: <XCircle size={28} />,
-    label: 'Cancelada',
-    color: '#7f8c8d',
-    mensaje: 'Esta cotización fue cancelada. Si necesitas algo, no dudes en crear una nueva solicitud.'
-  },
-  conflicto: {
-    icon: <AlertCircle size={28} />,
-    label: 'En revisión',
-    color: '#8e44ad',
-    mensaje: 'Algunos servicios de tu cotización pueden tener conflictos de disponibilidad. Te contactaremos por WhatsApp para ofrecerte alternativas.'
-  },
-  completada: {
-    icon: <CheckCircle2 size={28} />,
-    label: 'Completada',
-    color: '#16a085',
-    mensaje: '¡Tu evento ya se realizó! Gracias por confiar en Dream Day. Si necesitas organizar otro evento, estaremos encantados de ayudarte.'
-  }
+  pendiente: { icon: <Clock size={24} />, label: 'Pendiente', color: '#e67e22', mensaje: 'Tu solicitud está en revisión. Te contactaremos por WhatsApp.' },
+  en_negociacion: { icon: <MessageCircle size={24} />, label: 'En negociación', color: '#3498db', mensaje: 'Estamos coordinando los detalles por WhatsApp.' },
+  confirmada: { icon: <CheckCircle size={24} />, label: 'Confirmada', color: '#27ae60', mensaje: '¡Tu evento está confirmado! Los servicios han sido reservados.' },
+  rechazada: { icon: <XCircle size={24} />, label: 'Rechazada', color: '#e74c3c', mensaje: 'Esta cotización fue rechazada.' },
+  cancelada: { icon: <XCircle size={24} />, label: 'Cancelada', color: '#95a5a6', mensaje: 'Esta cotización fue cancelada.' },
+  conflicto: { icon: <AlertCircle size={24} />, label: 'En revisión', color: '#8e44ad', mensaje: 'Te contactaremos para ofrecerte alternativas.' },
+  completada: { icon: <CheckCircle2 size={24} />, label: 'Completada', color: '#16a085', mensaje: '¡Tu evento ya se realizó! Gracias por confiar en Dream Day.' }
 };
 
 function ConsultarPage() {
-  var [codigo, setCodigo] = useState('');
+  var [modo, setModo] = useState('selector');
+  var [codigoBusqueda, setCodigoBusqueda] = useState('');
   var [cotizacion, setCotizacion] = useState(null);
-  var [loading, setLoading] = useState(false);
+  var [email, setEmail] = useState('');
+  var [codigoVerificacion, setCodigoVerificacion] = useState('');
+  var [cotizaciones, setCotizaciones] = useState([]);
+  var [cotizacionSeleccionada, setCotizacionSeleccionada] = useState(null);
+  var [cargando, setCargando] = useState(false);
   var [error, setError] = useState('');
-  var [buscado, setBuscado] = useState(false);
+  var [mensajeExito, setMensajeExito] = useState('');
 
-  var handleBuscar = async function (e) {
-    e.preventDefault();
-    var codigoLimpio = codigo.trim().toUpperCase();
-
-    if (!codigoLimpio) {
-      setError('Ingresa tu código de cotización');
-      return;
-    }
-
-    if (!/^DD\d{4}-[A-Z0-9]{4}$/.test(codigoLimpio)) {
-      setError('El formato debe ser DD2603-XXXX');
-      return;
-    }
-
-    setLoading(true);
-    setError('');
-    setCotizacion(null);
-    setBuscado(true);
-
+  async function buscarPorCodigo(e) {
+    if (e) e.preventDefault();
+    if (!codigoBusqueda.trim()) return;
+    setCargando(true); setError(''); setCotizacion(null);
     try {
-      var res = await api.get('/cotizaciones/consultar/' + codigoLimpio);
-      // API devuelve: { data: { codigoReferencia, estado, evento, servicios } }
-      var data = res.data.data || res.data;
-      setCotizacion(data);
-      frontendLogger.info('Cotización consultada', { codigo: codigoLimpio });
+      var res = await api.get('/cotizaciones/consultar/' + codigoBusqueda.trim());
+      setCotizacion(res.data.data);
     } catch (err) {
-      var msg = err.response?.data?.error || 'Cotización no encontrada';
-      setError(msg);
-      frontendLogger.warn('Consulta cotización fallida', { codigo: codigoLimpio });
-    } finally {
-      setLoading(false);
-    }
-  };
+      setError(err.response?.data?.error || 'No se encontró la cotización');
+    } finally { setCargando(false); }
+  }
 
-  var handleLimpiar = function () {
-    setCodigo('');
-    setCotizacion(null);
-    setError('');
-    setBuscado(false);
-  };
-
-  var formatFecha = function (fecha) {
-    if (!fecha) return '—';
+  async function solicitarCodigo(e) {
+    if (e) e.preventDefault();
+    if (!email.trim()) return;
+    setCargando(true); setError(''); setMensajeExito('');
     try {
-      return new Date(fecha + 'T12:00:00').toLocaleDateString('es-MX', {
-        weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
-      });
-    } catch (e) { return fecha; }
-  };
+      await api.post('/cotizaciones/solicitar-acceso', { email: email.trim() });
+      setMensajeExito('Código enviado a ' + email);
+      setModo('verificar');
+    } catch (err) {
+      setError(err.response?.data?.error || 'Error al enviar el código');
+    } finally { setCargando(false); }
+  }
 
-  var estadoInfo = cotizacion ? (ESTADOS_INFO[cotizacion.estado] || ESTADOS_INFO.pendiente) : null;
-  var evento = cotizacion?.evento || {};
-  var servicios = cotizacion?.servicios || [];
+  async function verificarCodigo(e) {
+    if (e) e.preventDefault();
+    if (!codigoVerificacion.trim()) return;
+    setCargando(true); setError('');
+    try {
+      var res = await api.post('/cotizaciones/verificar-acceso', { email: email.trim(), codigo: codigoVerificacion.trim() });
+      setCotizaciones(res.data.data);
+      setModo('lista');
+    } catch (err) {
+      setError(err.response?.data?.error || 'Código incorrecto');
+    } finally { setCargando(false); }
+  }
+
+  function formatearFecha(fecha) {
+    if (!fecha) return '—';
+    try { return new Date(fecha + 'T12:00:00').toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); }
+    catch (e) { return fecha; }
+  }
+
+  function volver() {
+    setModo('selector'); setCotizacion(null); setCotizaciones([]); setCotizacionSeleccionada(null);
+    setError(''); setMensajeExito(''); setCodigoBusqueda(''); setEmail(''); setCodigoVerificacion('');
+  }
+
+  function renderDetalle(cot) {
+    var info = ESTADOS_INFO[cot.estado] || ESTADOS_INFO.pendiente;
+    var evento = cot.evento || {};
+    var servicios = cot.servicios || [];
+    return (
+      <div className="consultar-resultado">
+        <div className="consultar-estado-card" style={{ borderLeftColor: info.color }}>
+          <div className="consultar-estado-header" style={{ color: info.color }}>
+            {info.icon}
+            <div>
+              <strong>{cot.codigoReferencia}</strong>
+              <span className="consultar-estado-label" style={{ color: info.color }}>{info.label}</span>
+            </div>
+          </div>
+          <p className="consultar-estado-msg">{info.mensaje}</p>
+        </div>
+
+        <div className="consultar-detalles-card">
+          <h3 className="consultar-card-title">Detalles del evento</h3>
+          <div className="consultar-info-list">
+            <div className="consultar-info-item"><Calendar size={16} /><span>{formatearFecha(evento.fecha)}</span></div>
+            <div className="consultar-info-item"><Clock size={16} /><span>{evento.horaInicio ? evento.horaInicio + ' hrs' : '—'}</span></div>
+            <div className="consultar-info-item"><Users size={16} /><span>{evento.personas ? evento.personas + ' personas' : '—'}</span></div>
+            {evento.ubicacion && <div className="consultar-info-item"><MapPin size={16} /><span>{evento.ubicacion}</span></div>}
+          </div>
+        </div>
+
+        {servicios.length > 0 && (
+          <div className="consultar-detalles-card">
+            <h3 className="consultar-card-title">Servicios</h3>
+            <div className="consultar-servicios-list">
+              {servicios.map(function (s, i) {
+                return (
+                  <div key={i} className="consultar-servicio-item">
+                    <Package size={14} />
+                    <div className="consultar-servicio-info">
+                      <span className="consultar-servicio-nombre">{s.nombre || 'Servicio'}</span>
+                      {s.piezas && <span className="consultar-servicio-piezas">{s.piezas} {s.unidad || 'piezas'}</span>}
+                      {(s.horaEntrega || s.horaRecoger) && (
+                        <span className="consultar-servicio-horarios"><Clock size={11} /> Entrega: {s.horaEntrega || '—'} · Recoger: {s.horaRecoger || '—'}</span>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        <button className="consultar-pdf" onClick={function () { try { generarPdfCotizacion(cot, 'cliente'); } catch (e) {} }}>
+          <Download size={18} /> Descargar PDF
+        </button>
+        <a href={'https://wa.me/524492870267?text=Hola!%20Consulta%20sobre%20cotización%20' + cot.codigoReferencia} target="_blank" rel="noopener noreferrer" className="consultar-whatsapp">
+          💬 Contactar por WhatsApp
+        </a>
+      </div>
+    );
+  }
 
   return (
     <div className="consultar-page">
-      <div className="consultar-container">
-        {/* Header */}
-        <div className="consultar-header">
-          <span className="consultar-brand">Dream Day</span>
-          <h1 className="consultar-title">Consulta tu Cotización</h1>
-          <p className="consultar-subtitle">
-            Ingresa el código que recibiste al generar tu solicitud
-          </p>
-        </div>
+      <h1 className="consultar-titulo">Mis Cotizaciones</h1>
+      <p className="consultar-subtitulo">Consulta el estado de tus solicitudes</p>
 
-        {/* Search form */}
-        <form className="consultar-form" onSubmit={handleBuscar}>
-          <div className="consultar-input-wrapper">
-            <Search size={20} className="consultar-input-icon" />
-            <input
-              type="text"
-              className="consultar-input"
-              placeholder="DD2603-XXXX"
-              value={codigo}
-              onChange={function (e) {
-                setCodigo(e.target.value.toUpperCase());
-                setError('');
-              }}
-              maxLength={11}
-              disabled={loading}
-            />
-          </div>
-          <button
-            type="submit"
-            className="consultar-submit"
-            disabled={loading || !codigo.trim()}
-          >
-            {loading ? (
-              <span className="consultar-spinner"></span>
-            ) : (
-              'Buscar'
-            )}
+      {modo === 'selector' && (
+        <div className="consultar-selector">
+          <button className="consultar-modo-btn" onClick={function () { setModo('codigo'); setError(''); }}>
+            <Hash size={24} />
+            <div><strong>Buscar por código</strong><span>Tengo el código de mi cotización</span></div>
           </button>
-        </form>
+          <button className="consultar-modo-btn" onClick={function () { setModo('email'); setError(''); }}>
+            <Mail size={24} />
+            <div><strong>Buscar por email</strong><span>Ver todas mis cotizaciones</span></div>
+          </button>
+        </div>
+      )}
 
-        {/* Error */}
-        {error && (
-          <div className="consultar-error">
-            <AlertCircle size={18} />
-            <span>{error}</span>
-          </div>
-        )}
-
-        {/* Result */}
-        {cotizacion && estadoInfo && (
-          <div className="consultar-result">
-            {/* Estado */}
-            <div className="consultar-estado-card" style={{ borderLeftColor: estadoInfo.color }}>
-              <div className="consultar-estado-header">
-                <div className="consultar-estado-icon" style={{ color: estadoInfo.color }}>
-                  {estadoInfo.icon}
-                </div>
-                <div className="consultar-estado-info">
-                  <span className="consultar-estado-codigo">{cotizacion.codigoReferencia}</span>
-                  <span className="consultar-estado-label" style={{ color: estadoInfo.color }}>
-                    {estadoInfo.label}
-                  </span>
-                </div>
-              </div>
-              <p className="consultar-estado-msg">{estadoInfo.mensaje}</p>
+      {modo === 'codigo' && !cotizacion && (
+        <div className="consultar-form-card">
+          <button className="consultar-volver" onClick={volver}><ArrowLeft size={18} /> Volver</button>
+          <form onSubmit={buscarPorCodigo} className="consultar-form">
+            <label>Código de referencia</label>
+            <div className="consultar-input-row">
+              <input type="text" value={codigoBusqueda} onChange={function (e) { setCodigoBusqueda(e.target.value.toUpperCase()); }} placeholder="Ej. DD2604-D25A" autoFocus />
+              <button type="submit" disabled={cargando || !codigoBusqueda.trim()}>{cargando ? '...' : <Search size={20} />}</button>
             </div>
+          </form>
+          {error && <p className="consultar-error"><AlertCircle size={14} /> {error}</p>}
+        </div>
+      )}
 
-            {/* Detalles del evento */}
-            <div className="consultar-detalles-card">
-              <h3 className="consultar-card-title">Detalles del evento</h3>
-              <div className="consultar-detalles-grid">
-                <div className="consultar-detalle-item">
-                  <Calendar size={16} />
-                  <span>{formatFecha(evento.fecha)}</span>
-                </div>
-                <div className="consultar-detalle-item">
-                  <Clock size={16} />
-                  <span>{evento.horaInicio || evento.hora || '—'}</span>
-                </div>
-                {evento.personas && (
-                  <div className="consultar-detalle-item">
-                    <Users size={16} />
-                    <span>{evento.personas} personas</span>
-                  </div>
-                )}
-                {evento.ubicacion && (
-                  <div className="consultar-detalle-item">
-                    <MapPin size={16} />
-                    <span>{evento.ubicacion}</span>
-                  </div>
-                )}
-              </div>
+      {modo === 'codigo' && cotizacion && (
+        <div>
+          <button className="consultar-volver" onClick={function () { setCotizacion(null); }}><ArrowLeft size={18} /> Buscar otra</button>
+          {renderDetalle(cotizacion)}
+        </div>
+      )}
+
+      {modo === 'email' && (
+        <div className="consultar-form-card">
+          <button className="consultar-volver" onClick={volver}><ArrowLeft size={18} /> Volver</button>
+          <form onSubmit={solicitarCodigo} className="consultar-form">
+            <label><Mail size={16} /> Tu email</label>
+            <p className="consultar-form-hint">Te enviaremos un código de verificación.</p>
+            <div className="consultar-input-row">
+              <input type="email" value={email} onChange={function (e) { setEmail(e.target.value); }} placeholder="tu@email.com" autoFocus />
+              <button type="submit" disabled={cargando || !email.trim()}>{cargando ? '...' : <Send size={20} />}</button>
             </div>
+          </form>
+          {error && <p className="consultar-error"><AlertCircle size={14} /> {error}</p>}
+        </div>
+      )}
 
-            {/* Servicios */}
-            {servicios.length > 0 && (
-              <div className="consultar-detalles-card">
-                <h3 className="consultar-card-title">Servicios solicitados</h3>
-                <div className="consultar-servicios-list">
-                  {servicios.map(function (s, i) {
-                    var nombre = s.nombre || s.servicioId?.nombre || 'Servicio ' + (i + 1);
-                    return (
-                      <div key={i} className="consultar-servicio-item">
-                        <Package size={14} />
-                        <div className="consultar-servicio-info">
-                          <span className="consultar-servicio-nombre">{nombre}</span>
-                          {s.piezas && (
-                            <span className="consultar-servicio-piezas">
-                              {s.piezas} {s.unidad || 'piezas'}
-                            </span>
-                          )}
-                          {(s.horaEntrega || s.horaRecoger) && (
-                            <span className="consultar-servicio-horarios">
-                              <Clock size={11} /> Entrega: {s.horaEntrega || '—'} · Recoger: {s.horaRecoger || '—'}
-                            </span>
-                          )}
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
+      {modo === 'verificar' && (
+        <div className="consultar-form-card">
+          <button className="consultar-volver" onClick={function () { setModo('email'); setError(''); }}><ArrowLeft size={18} /> Cambiar email</button>
+          <div className="consultar-verificar-header"><Shield size={24} /><div><strong>Verificación</strong><span>Código enviado a <strong>{email}</strong></span></div></div>
+          <form onSubmit={verificarCodigo} className="consultar-form">
+            <label>Código de 6 dígitos</label>
+            <div className="consultar-input-row">
+              <input type="text" value={codigoVerificacion} onChange={function (e) { setCodigoVerificacion(e.target.value.replace(/\D/g, '').substring(0, 6)); }} placeholder="000000" maxLength="6" autoFocus className="consultar-input-codigo" />
+              <button type="submit" disabled={cargando || codigoVerificacion.length < 6}>{cargando ? '...' : 'Verificar'}</button>
+            </div>
+          </form>
+          {mensajeExito && <p className="consultar-exito"><CheckCircle size={14} /> {mensajeExito}</p>}
+          {error && <p className="consultar-error"><AlertCircle size={14} /> {error}</p>}
+          <button className="consultar-reenviar" onClick={solicitarCodigo} disabled={cargando}>Reenviar código</button>
+        </div>
+      )}
 
-            {/* Descargar PDF */}
-            <button
-              className="consultar-pdf"
-              onClick={function () {
-                try {
-                  generarPdfCotizacion(cotizacion, 'cliente');
-                } catch (err) {
-                  frontendLogger.error('Error generando PDF cliente', { error: err.message });
-                }
-              }}
-            >
-              <Download size={18} />
-              <span>Descargar PDF de mi solicitud</span>
-            </button>
-
-            {/* WhatsApp CTA */}
-            <a
-              className="consultar-whatsapp"
-              href={'https://wa.me/52?text=' + encodeURIComponent(
-                'Hola, tengo una cotización con código ' + cotizacion.codigoReferencia + ' y me gustaría más información.'
-              )}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              💬 Contactar por WhatsApp
-            </a>
-
-            {/* Buscar otra */}
-            <button className="consultar-otra" onClick={handleLimpiar}>
-              Buscar otra cotización
-            </button>
+      {modo === 'lista' && !cotizacionSeleccionada && (
+        <div>
+          <button className="consultar-volver" onClick={volver}><ArrowLeft size={18} /> Volver</button>
+          <p className="consultar-lista-info">{cotizaciones.length} cotización(es) para <strong>{email}</strong></p>
+          <div className="consultar-lista">
+            {cotizaciones.map(function (cot, idx) {
+              var info = ESTADOS_INFO[cot.estado] || ESTADOS_INFO.pendiente;
+              return (
+                <button key={idx} className="consultar-lista-item" onClick={function () { setCotizacionSeleccionada(cot); }}>
+                  <div className="consultar-lista-left">
+                    <strong>{cot.codigoReferencia}</strong>
+                    <span className="consultar-lista-fecha"><Calendar size={12} /> {formatearFecha(cot.evento.fecha)}</span>
+                    <span className="consultar-lista-servicios">{cot.servicios.map(function (s) { return s.nombre; }).join(', ')}</span>
+                  </div>
+                  <span className="consultar-lista-badge" style={{ background: info.color + '18', color: info.color }}>{info.label}</span>
+                </button>
+              );
+            })}
           </div>
-        )}
+        </div>
+      )}
 
-        {/* Empty state after search */}
-        {buscado && !cotizacion && !loading && !error && (
-          <div className="consultar-not-found">
-            <HelpCircle size={48} />
-            <p>No se encontró ninguna cotización con ese código</p>
-          </div>
-        )}
-      </div>
+      {modo === 'lista' && cotizacionSeleccionada && (
+        <div>
+          <button className="consultar-volver" onClick={function () { setCotizacionSeleccionada(null); }}><ArrowLeft size={18} /> Volver a la lista</button>
+          {renderDetalle(cotizacionSeleccionada)}
+        </div>
+      )}
     </div>
   );
 }

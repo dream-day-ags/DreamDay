@@ -10,6 +10,7 @@ var router = express.Router();
 var Cotizacion = require('../models/Cotizacion');
 var Servicio = require('../models/Servicio');
 var { generarCodigoReferencia } = require('../utils/generarCodigo');
+var emailService = require('../services/emailService');
 var logger = require('../config/logger');
 
 /**
@@ -243,6 +244,151 @@ router.get('/consultar/:codigo', async function (req, res, next) {
         createdAt: cotizacion.createdAt
       }
     });
+
+  } catch (err) {
+    next(err);
+  }
+});
+
+// ══════════════════════════════════════════════════════════════
+// CONSULTA POR EMAIL (con verificación por código)
+// ══════════════════════════════════════════════════════════════
+
+// Almacén temporal de códigos de verificación (en memoria)
+// En producción con múltiples instancias usarías Redis
+var codigosVerificacion = {};
+
+// Limpiar códigos expirados cada 5 minutos
+setInterval(function () {
+  var ahora = Date.now();
+  Object.keys(codigosVerificacion).forEach(function (email) {
+    if (codigosVerificacion[email].expira < ahora) {
+      delete codigosVerificacion[email];
+    }
+  });
+}, 5 * 60 * 1000);
+
+/**
+ * POST /api/cotizaciones/solicitar-acceso
+ * Envía un código de 6 dígitos al email del cliente
+ */
+router.post('/solicitar-acceso', async function (req, res, next) {
+  try {
+    var email = (req.body.email || '').trim().toLowerCase();
+
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return res.status(400).json({ error: 'Email inválido.' });
+    }
+
+    // Verificar que existe al menos 1 cotización con ese email
+    var existe = await Cotizacion.findOne({ 'cliente.email': email });
+    if (!existe) {
+      return res.status(404).json({ error: 'No se encontraron cotizaciones con ese email.' });
+    }
+
+    // Rate limit: no enviar más de 1 código cada 60 segundos al mismo email
+    var existente = codigosVerificacion[email];
+    if (existente && (Date.now() - existente.creadoEn) < 60000) {
+      return res.status(429).json({ error: 'Ya se envió un código. Espera 1 minuto.' });
+    }
+
+    // Generar código de 6 dígitos
+    var codigo = String(Math.floor(100000 + Math.random() * 900000));
+
+    // Guardar con expiración de 10 minutos
+    codigosVerificacion[email] = {
+      codigo: codigo,
+      intentos: 0,
+      creadoEn: Date.now(),
+      expira: Date.now() + 10 * 60 * 1000
+    };
+
+    // Enviar email
+    await emailService.enviarCodigoAccesoCliente(email, codigo);
+
+    logger.info('Código de acceso enviado a cliente', {
+      correlationId: req.correlationId,
+      context: { email: email }
+    });
+
+    res.json({ mensaje: 'Código enviado a ' + email });
+
+  } catch (err) {
+    next(err);
+  }
+});
+
+/**
+ * POST /api/cotizaciones/verificar-acceso
+ * Verifica el código y retorna todas las cotizaciones del email
+ */
+router.post('/verificar-acceso', async function (req, res, next) {
+  try {
+    var email = (req.body.email || '').trim().toLowerCase();
+    var codigo = (req.body.codigo || '').trim();
+
+    if (!email || !codigo) {
+      return res.status(400).json({ error: 'Email y código son requeridos.' });
+    }
+
+    var registro = codigosVerificacion[email];
+
+    if (!registro) {
+      return res.status(400).json({ error: 'No hay código pendiente para este email. Solicita uno nuevo.' });
+    }
+
+    // Verificar expiración
+    if (Date.now() > registro.expira) {
+      delete codigosVerificacion[email];
+      return res.status(400).json({ error: 'El código expiró. Solicita uno nuevo.' });
+    }
+
+    // Verificar intentos (máximo 5)
+    if (registro.intentos >= 5) {
+      delete codigosVerificacion[email];
+      return res.status(429).json({ error: 'Demasiados intentos. Solicita un código nuevo.' });
+    }
+
+    // Verificar código
+    if (registro.codigo !== codigo) {
+      registro.intentos++;
+      return res.status(400).json({ error: 'Código incorrecto. Intentos restantes: ' + (5 - registro.intentos) });
+    }
+
+    // Código correcto - limpiar
+    delete codigosVerificacion[email];
+
+    // Buscar todas las cotizaciones de ese email
+    var cotizaciones = await Cotizacion.find({
+      'cliente.email': email
+    })
+      .select('codigoReferencia estado evento.fecha evento.horaInicio evento.personas evento.ubicacion servicios.nombre servicios.cantidad createdAt')
+      .sort({ createdAt: -1 });
+
+    // Formatear respuesta
+    var resultado = cotizaciones.map(function (cot) {
+      return {
+        codigoReferencia: cot.codigoReferencia,
+        estado: cot.estado,
+        evento: {
+          fecha: cot.evento.fecha,
+          horaInicio: cot.evento.horaInicio,
+          personas: cot.evento.personas,
+          ubicacion: cot.evento.ubicacion
+        },
+        servicios: cot.servicios.map(function (s) {
+          return { nombre: s.nombre, cantidad: s.cantidad };
+        }),
+        createdAt: cot.createdAt
+      };
+    });
+
+    logger.info('Acceso verificado por cliente', {
+      correlationId: req.correlationId,
+      context: { email: email, cotizaciones: resultado.length }
+    });
+
+    res.json({ data: resultado });
 
   } catch (err) {
     next(err);
