@@ -149,7 +149,7 @@ function Header() {
           </div>
           <div className="nav-mobile-item">
             <Link to="/disponibilidad" className="nav-mobile-link" onClick={closeMenu}>
-              📅 Disponibilidad
+              Disponibilidad
             </Link>
           </div>
           <div className="nav-mobile-item">
