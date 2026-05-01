@@ -96,6 +96,9 @@ function Header() {
             <a href="#contacto" className="nav-link" onClick={function (e) { scrollToSection(e, 'contacto'); }}>
               Contacto
             </a>
+            <Link to="/mi-cotizacion" className="nav-link">
+              Mis Cotizaciones
+            </Link>
 
             <button className="cart-button" onClick={handleCartClick}>
               <ShoppingCart size={22} />
@@ -161,6 +164,11 @@ function Header() {
             <a href="#contacto" className="nav-mobile-link" onClick={function (e) { scrollToSection(e, 'contacto'); }}>
               Contacto
             </a>
+          </div>
+          <div className="nav-mobile-item">
+            <Link to="/mi-cotizacion" className="nav-mobile-link" onClick={closeMenu}>
+              Mis Cotizaciones
+            </Link>
           </div>
           <div className="nav-mobile-actions">
             <button className="btn-primary" onClick={handleCartClick} style={{ width: '100%' }}>
