@@ -78,7 +78,7 @@ function FormularioWizard() {
     }),
     // Paso 2: Fecha
     fecha: '',
-    horaInicio: '12:00',
+    horaInicio: '',
     personas: 50,
     // Paso 3: Datos
     nombre: '',
