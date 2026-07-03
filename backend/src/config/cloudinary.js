@@ -1,7 +1,3 @@
-/* ============================================
-   DREAM DAY — Configuracion Cloudinary
-   Maneja la conexion y helpers de Cloudinary
-   ============================================ */
 var cloudinary = require('cloudinary').v2;
 var logger = require('./logger');
 
@@ -11,17 +7,21 @@ cloudinary.config({
   api_secret: process.env.CLOUDINARY_API_SECRET
 });
 
-// Verificar conexion al iniciar
-cloudinary.api.ping()
-  .then(function () {
-    logger.info('Cloudinary conectado exitosamente', {
-      context: { cloudName: process.env.CLOUDINARY_CLOUD_NAME }
+// Verificar conexion (no fatal si falla)
+if (process.env.CLOUDINARY_CLOUD_NAME) {
+  cloudinary.api.ping()
+    .then(function () {
+      logger.info('Cloudinary conectado exitosamente', {
+        context: { cloudName: process.env.CLOUDINARY_CLOUD_NAME }
+      });
+    })
+    .catch(function (err) {
+      logger.warn('Cloudinary no disponible', {
+        error: { message: err.message }
+      });
     });
-  })
-  .catch(function (err) {
-    logger.error('Error conectando a Cloudinary', {
-      error: { message: err.message }
-    });
-  });
+} else {
+  logger.warn('Cloudinary no configurado (sin CLOUDINARY_CLOUD_NAME)');
+}
 
 module.exports = cloudinary;
