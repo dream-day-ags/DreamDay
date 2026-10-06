@@ -124,7 +124,11 @@ router.get('/cotizaciones', async function (req, res, next) {
     }
 
     if (req.query.buscar) {
-      var regex = new RegExp(req.query.buscar, 'i');
+      // Escapar caracteres especiales: el texto se busca literal
+      // (evita errores con "(" y patrones que congelan el servidor)
+      var textoBuscar = String(req.query.buscar).slice(0, 100)
+        .replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      var regex = new RegExp(textoBuscar, 'i');
       filtro.$or = [
         { codigoReferencia: regex },
         { 'cliente.nombre': regex },
