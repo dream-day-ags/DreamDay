@@ -3,7 +3,7 @@
    Práctica 3 — Token de renovación
    
    Access token: 15 minutos
-   Refresh token: 7 días
+   Refresh token: 7 días (web) / 90 días (app móvil)
    ============================================ */
 
 var mongoose = require('mongoose');
@@ -26,6 +26,11 @@ var refreshTokenSchema = new mongoose.Schema({
   usado: {
     type: Boolean,
     default: false
+  },
+  // Se conserva al renovar, para que la app móvil mantenga sus 90 días
+  duracionDias: {
+    type: Number,
+    default: 7
   },
   expiracion: {
     type: Date,

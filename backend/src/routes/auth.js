@@ -67,12 +67,21 @@ function detectarDispositivo(userAgent) {
   return 'Computadora';
 }
 
+// Duración del refresh token: web 7 días, app móvil 90 días
+var DIAS_REFRESH_WEB = 7;
+var DIAS_REFRESH_MOVIL = 90;
+
+function diasRefreshSegunCliente(req) {
+  return req.body && req.body.cliente === 'mobile' ? DIAS_REFRESH_MOVIL : DIAS_REFRESH_WEB;
+}
+
 // Generar par de tokens (access + refresh)
-async function generarTokens(usuario, req) {
+async function generarTokens(usuario, req, diasRefresh) {
+  diasRefresh = diasRefresh || DIAS_REFRESH_WEB;
   var tokenId = crypto.randomUUID();
   var ahora = new Date();
   var expAccess = new Date(ahora.getTime() + 15 * 60 * 1000);    // 15 min
-  var expRefresh = new Date(ahora.getTime() + 7 * 24 * 60 * 60 * 1000); // 7 días
+  var expRefresh = new Date(ahora.getTime() + diasRefresh * 24 * 60 * 60 * 1000);
 
   // Access token con jti para revocación
   var accessToken = jwt.sign(
@@ -97,6 +106,7 @@ async function generarTokens(usuario, req) {
     usuarioId: usuario._id,
     token: refreshTokenStr,
     sessionId: sesion._id,
+    duracionDias: diasRefresh,
     expiracion: expRefresh
   });
 
@@ -163,7 +173,7 @@ router.post('/login', loginLimiter, async function (req, res, next) {
     }
 
     // Sin MFA → generar tokens directamente
-    var tokens = await generarTokens(usuario, req);
+    var tokens = await generarTokens(usuario, req, diasRefreshSegunCliente(req));
     usuario.ultimoLogin = new Date();
     await usuario.save();
 
@@ -219,7 +229,7 @@ router.post('/mfa/verificar', async function (req, res, next) {
       return res.status(401).json({ error: 'Usuario no disponible.' });
     }
 
-    var tokens = await generarTokens(usuario, req);
+    var tokens = await generarTokens(usuario, req, diasRefreshSegunCliente(req));
     usuario.ultimoLogin = new Date();
     await usuario.save();
 
@@ -267,8 +277,8 @@ router.post('/refresh', async function (req, res, next) {
       return res.status(401).json({ error: 'Usuario no disponible.' });
     }
 
-    // Generar nuevos tokens
-    var tokens = await generarTokens(usuario, req);
+    // Generar nuevos tokens (misma duración que el refresh token anterior)
+    var tokens = await generarTokens(usuario, req, rtDoc.duracionDias);
 
     logger.info('Tokens renovados', { context: { usuarioId: usuario._id } });
 
@@ -284,9 +294,13 @@ router.post('/refresh', async function (req, res, next) {
 /* ── POST /api/auth/logout ─────────────────────────────────── */
 router.post('/logout', auth, async function (req, res, next) {
   try {
-    // Revocar sesión actual
+    // Revocar sesión actual y su refresh token (si no, el refresh token
+    // podría crear una sesión nueva después del logout)
     if (req.tokenId) {
-      await Session.findOneAndUpdate({ tokenId: req.tokenId }, { activa: false });
+      var sesionActual = await Session.findOneAndUpdate({ tokenId: req.tokenId }, { activa: false });
+      if (sesionActual) {
+        await RefreshToken.updateMany({ sessionId: sesionActual._id }, { usado: true });
+      }
     }
 
     logger.info('Logout exitoso', { context: { usuarioId: req.usuario._id } });
