@@ -22,6 +22,7 @@ var logger = require('../config/logger');
 
 // Todas las rutas requieren autenticacion
 router.use(auth);
+router.use(auth.requireRol('superadmin', 'admin'));
 
 /**
  * GET /api/admin/categorias

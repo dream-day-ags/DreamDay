@@ -15,6 +15,7 @@
 var express = require('express');
 var router = express.Router();
 var auth = require('../middleware/auth');
+var { requireRol } = require('../middleware/auth');
 var Cotizacion = require('../models/Cotizacion');
 var Cita = require('../models/Cita');
 var Disponibilidad = require('../models/Disponibilidad');
@@ -25,6 +26,13 @@ var logger = require('../config/logger');
 
 // Todas las rutas admin requieren autenticacion
 router.use(auth);
+
+// Roles permitidos (igual que el menú del panel web, AdminLayout.jsx)
+var rolesCotizaciones = requireRol('superadmin', 'admin', 'editor');
+var rolesAdmin = requireRol('superadmin', 'admin');
+router.use('/cotizaciones', rolesCotizaciones);
+router.use('/disponibilidad', rolesAdmin);
+router.use('/servicios', rolesAdmin);
 
 /* ============================================
    DASHBOARD

@@ -20,6 +20,7 @@ var Servicio = require('../models/Servicio');
 var logger = require('../config/logger');
 
 router.use(auth);
+router.use(auth.requireRol('superadmin', 'admin', 'editor'));
 
 /**
  * Sumar horas a "HH:mm" → "HH:mm"

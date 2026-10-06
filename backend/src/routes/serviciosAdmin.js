@@ -24,6 +24,7 @@ var logger = require('../config/logger');
 
 // Todas las rutas requieren autenticacion
 router.use(auth);
+router.use(auth.requireRol('superadmin', 'admin'));
 
 // Tipos válidos
 var TIPOS_PRECIO = ['por_persona', 'por_pieza', 'por_orden', 'por_juego', 'precio_fijo'];

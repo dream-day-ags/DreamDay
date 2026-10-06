@@ -14,6 +14,7 @@ var logger = require('../config/logger');
 
 // Todas las rutas requieren autenticacion
 router.use(auth);
+router.use(auth.requireRol('superadmin', 'admin'));
 
 /**
  * POST /api/admin/servicios/:id/imagenes
