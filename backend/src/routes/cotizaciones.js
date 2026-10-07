@@ -11,6 +11,7 @@ var Cotizacion = require('../models/Cotizacion');
 var Servicio = require('../models/Servicio');
 var { generarCodigoReferencia } = require('../utils/generarCodigo');
 var emailService = require('../services/emailService');
+var pushService = require('../services/pushService');
 var logger = require('../config/logger');
 
 /**
@@ -145,6 +146,9 @@ router.post('/', async function (req, res, next) {
         fecha: body.evento.fecha
       }
     });
+
+    // Avisar a la app móvil de los admins (sin esperar: no retrasa al cliente)
+    pushService.avisarNuevaCotizacion(cotizacion);
 
     // Responder con el codigo (NO con precios)
     res.status(201).json({

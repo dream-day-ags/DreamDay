@@ -27,6 +27,7 @@ var MfaCode = require('../models/MfaCode');
 var PasswordReset = require('../models/PasswordReset');
 var auth = require('../middleware/auth');
 var emailService = require('../services/emailService');
+var pushService = require('../services/pushService');
 var logger = require('../config/logger');
 
 // Rate limit estricto para login
@@ -467,6 +468,40 @@ router.post('/pregunta-secreta/verificar', recoveryLimiter, async function (req,
     await PasswordReset.create({ usuarioId: usuario._id, token, tipo: 'pregunta_secreta' });
 
     res.json({ data: { token, mensaje: 'Respuesta correcta. Ahora puedes cambiar tu contraseña.' } });
+  } catch (err) { next(err); }
+});
+
+/* ── POST /api/auth/push-token ──────────────────────────────
+   La app móvil registra su token de notificaciones.
+   Un dispositivo pertenece a un solo usuario: si otro usuario
+   tenía ese token, se le quita. Máximo 10 dispositivos. */
+router.post('/push-token', auth, async function (req, res, next) {
+  try {
+    var token = req.body && req.body.token;
+    if (!pushService.esTokenExpo(token)) {
+      return res.status(400).json({ error: 'Token de notificaciones inválido.' });
+    }
+
+    await Usuario.updateMany({ _id: { $ne: req.usuario._id } }, { $pull: { pushTokens: token } });
+    await Usuario.updateOne({ _id: req.usuario._id }, { $pull: { pushTokens: token } });
+    await Usuario.updateOne(
+      { _id: req.usuario._id },
+      { $push: { pushTokens: { $each: [token], $slice: -10 } } }
+    );
+
+    res.json({ data: { mensaje: 'Notificaciones activadas en este dispositivo.' } });
+  } catch (err) { next(err); }
+});
+
+/* ── DELETE /api/auth/push-token ────────────────────────────
+   Al cerrar sesión, la app deja de recibir notificaciones. */
+router.delete('/push-token', auth, async function (req, res, next) {
+  try {
+    var token = req.body && req.body.token;
+    if (token) {
+      await Usuario.updateOne({ _id: req.usuario._id }, { $pull: { pushTokens: token } });
+    }
+    res.json({ data: { mensaje: 'Notificaciones desactivadas en este dispositivo.' } });
   } catch (err) { next(err); }
 });
 

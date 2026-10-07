@@ -80,6 +80,13 @@ var usuarioSchema = new mongoose.Schema({
   ultimoLogin: {
     type: Date
   },
+  // Expo push tokens de la app móvil (uno por dispositivo).
+  // select: false → no se envían al listar usuarios.
+  pushTokens: {
+    type: [String],
+    default: [],
+    select: false
+  },
   createdAt: {
     type: Date,
     default: Date.now
