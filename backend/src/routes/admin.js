@@ -165,7 +165,8 @@ router.get('/cotizaciones', async function (req, res, next) {
 router.get('/cotizaciones/:id', async function (req, res, next) {
   try {
     var cotizacion = await Cotizacion.findById(req.params.id)
-      .populate('servicios.servicioId', 'nombre precio tipoPrecio');
+      // requisitoMinimo: "por pieza" y "por orden" se calculan precio × mínimo
+      .populate('servicios.servicioId', 'nombre precio tipoPrecio requisitoMinimo');
 
     if (!cotizacion) {
       return res.status(404).json({ error: 'Cotizacion no encontrada.' });
