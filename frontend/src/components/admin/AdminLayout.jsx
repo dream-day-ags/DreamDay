@@ -60,6 +60,7 @@ export default function AdminLayout() {
 
       <aside className={`admin-sidebar ${sidebarOpen ? 'open' : ''}`}>
         <div className="admin-sidebar-header">
+          <img src="/logo.png" alt="" className="admin-logo" />
           <span className="admin-brand">Dream Day</span>
           <span className="admin-brand-sub">Panel Admin</span>
           <button className="admin-sidebar-close" onClick={closeSidebar}>
@@ -104,6 +105,7 @@ export default function AdminLayout() {
           <button className="admin-menu-btn" onClick={() => setSidebarOpen(true)}>
             <Menu size={24} />
           </button>
+          <img src="/logo.png" alt="" className="admin-topbar-logo" />
           <span className="admin-topbar-brand">Dream Day</span>
           <div className="admin-topbar-spacer"></div>
         </header>

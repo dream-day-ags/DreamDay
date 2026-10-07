@@ -75,7 +75,7 @@ function Header() {
       <header className="header">
         <div className="header-container">
           <Link to="/" className="logo-container" onClick={closeMenu}>
-            <div className="logo-placeholder">DD</div>
+            <img src="/logo.png" alt="" className="logo-img" />
             <span className="logo-text">Dream Day</span>
           </Link>
 

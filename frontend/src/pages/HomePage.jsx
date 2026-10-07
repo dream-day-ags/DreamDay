@@ -259,7 +259,7 @@ function HomePage() {
             <div className="nosotros-image-decoration"></div>
             <div className="nosotros-image-main">
               <div className="placeholder">
-                <span className="dd-logo">DD</span>
+                <img src="/logo.png" alt="Logo Dream Day" className="dd-logo-img" />
                 <p>Dream Day</p>
               </div>
             </div>

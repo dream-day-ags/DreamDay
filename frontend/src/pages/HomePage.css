@@ -296,10 +296,12 @@
   text-align: center;
 }
 
-.nosotros-image-main .placeholder .dd-logo {
-  font-family: var(--font-brand);
-  font-size: 4rem;
-  color: var(--cafe-claro);
+.nosotros-image-main .placeholder .dd-logo-img {
+  width: 260px;
+  max-width: 70%;
+  height: auto;
+  display: block;
+  margin: 0 auto;
 }
 
 .nosotros-image-main .placeholder p {

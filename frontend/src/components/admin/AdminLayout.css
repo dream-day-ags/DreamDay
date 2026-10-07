@@ -48,6 +48,17 @@
   position: relative;
 }
 
+/* Logo sobre círculo crema (el sidebar es oscuro) */
+.admin-logo {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--crema);
+  padding: 2px;
+  display: block;
+  margin-bottom: 0.5rem;
+}
+
 .admin-brand {
   font-family: 'Great Vibes', cursive;
   font-size: 2rem;
@@ -233,6 +244,12 @@
 .admin-menu-btn:hover {
   background: var(--cafe-muy-claro);
   color: var(--cafe-claro);
+}
+
+.admin-topbar-logo {
+  width: 34px;
+  height: 34px;
+  margin-right: -0.5rem; /* más cerca del texto (el topbar usa gap: 1rem) */
 }
 
 .admin-topbar-brand {
