@@ -61,7 +61,11 @@ function generarToken() {
 }
 
 // Detectar dispositivo desde User-Agent
-function detectarDispositivo(userAgent) {
+function detectarDispositivo(userAgent, cliente) {
+  // La app móvil envía el encabezado X-Cliente (su User-Agent es "okhttp")
+  if (cliente && /^mobile/i.test(cliente)) {
+    return /android/i.test(cliente) ? 'App móvil (Android)' : 'App móvil';
+  }
   if (!userAgent) return 'Desconocido';
   if (/mobile/i.test(userAgent)) return 'Móvil';
   if (/tablet/i.test(userAgent)) return 'Tablet';
@@ -97,7 +101,7 @@ async function generarTokens(usuario, req, diasRefresh) {
     tokenId: tokenId,
     ip: req.ip || req.connection.remoteAddress,
     userAgent: req.headers['user-agent'] || '',
-    dispositivo: detectarDispositivo(req.headers['user-agent']),
+    dispositivo: detectarDispositivo(req.headers['user-agent'], req.headers['x-cliente']),
     expiracion: expRefresh
   });
 
