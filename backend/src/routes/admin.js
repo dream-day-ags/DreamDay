@@ -430,6 +430,99 @@ router.patch('/cotizaciones/:id', async function (req, res, next) {
    ============================================ */
 
 /**
+ * GET /api/admin/disponibilidad/servicio/:servicioId?mes=YYYY-MM
+ * Calendario de UN servicio para el admin (con ids para desbloquear):
+ * por día → bloqueo, cotizaciones confirmadas que lo ocupan y
+ * cotizaciones pendientes / en negociación que lo piden.
+ */
+router.get('/disponibilidad/servicio/:servicioId', async function (req, res, next) {
+  try {
+    var servicioId = req.params.servicioId;
+    var mes = req.query.mes;
+
+    if (!/^[a-f0-9]{24}$/i.test(servicioId)) {
+      return res.status(400).json({ error: 'Servicio inválido.' });
+    }
+    if (!mes || !/^\d{4}-(0[1-9]|1[0-2])$/.test(mes)) {
+      return res.status(400).json({ error: 'Mes inválido. Formato: YYYY-MM' });
+    }
+
+    var servicio = await Servicio.findById(servicioId).select('nombre capacidadDiaria tipoDisponibilidad activo');
+    if (!servicio) {
+      return res.status(404).json({ error: 'Servicio no encontrado.' });
+    }
+
+    var partes = mes.split('-');
+    var diasEnMes = new Date(parseInt(partes[0]), parseInt(partes[1]), 0).getDate();
+    var desde = mes + '-01';
+    var hasta = mes + '-' + String(diasEnMes).padStart(2, '0');
+
+    var registros = await Disponibilidad.find({
+      servicioId: servicioId,
+      fecha: { $gte: desde, $lte: hasta },
+      estado: { $ne: 'disponible' }
+    }).select('fecha estado motivoBloqueo citaId').lean();
+
+    // Al confirmar, citaId guarda el _id de la cotización
+    var idsConfirmadas = registros
+      .filter(function (r) { return r.estado === 'ocupado' && r.citaId; })
+      .map(function (r) { return r.citaId; });
+    var confirmadas = idsConfirmadas.length > 0
+      ? await Cotizacion.find({ _id: { $in: idsConfirmadas } }).select('codigoReferencia cliente.nombre').lean()
+      : [];
+
+    var pendientes = await Cotizacion.find({
+      'servicios.servicioId': servicioId,
+      'evento.fecha': { $gte: desde, $lte: hasta },
+      estado: { $in: ['pendiente', 'en_negociacion'] }
+    }).select('codigoReferencia cliente.nombre evento.fecha estado').lean();
+
+    function resumen(c) {
+      return {
+        cotizacionId: c._id,
+        codigo: c.codigoReferencia,
+        cliente: c.cliente ? c.cliente.nombre : ''
+      };
+    }
+
+    var dias = {};
+    function dia(fecha) {
+      if (!dias[fecha]) dias[fecha] = { bloqueo: null, ocupados: [], pendientes: [] };
+      return dias[fecha];
+    }
+
+    registros.forEach(function (r) {
+      if (r.estado === 'bloqueado_admin') {
+        dia(r.fecha).bloqueo = { _id: r._id, motivo: r.motivoBloqueo || '' };
+      } else if (r.estado === 'ocupado') {
+        var cot = confirmadas.find(function (c) { return String(c._id) === String(r.citaId); });
+        dia(r.fecha).ocupados.push(cot ? resumen(cot) : { cotizacionId: r.citaId, codigo: '', cliente: '' });
+      }
+    });
+    pendientes.forEach(function (c) {
+      var p = resumen(c);
+      p.estado = c.estado;
+      dia(c.evento.fecha).pendientes.push(p);
+    });
+
+    res.json({
+      data: {
+        servicio: {
+          _id: servicio._id,
+          nombre: servicio.nombre,
+          capacidadDiaria: servicio.capacidadDiaria || 1,
+          activo: servicio.activo
+        },
+        mes: mes,
+        dias: dias
+      }
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+/**
  * POST /api/admin/disponibilidad/bloquear
  * Bloquear un servicio en una fecha
  * 
@@ -445,6 +538,14 @@ router.post('/disponibilidad/bloquear', async function (req, res, next) {
 
     // Verificar si ya existe un registro para esa fecha/servicio
     var existente = await Disponibilidad.findOne({ servicioId: servicioId, fecha: fecha });
+
+    // No sobrescribir una fecha ocupada por una cotización confirmada:
+    // al desbloquearla después, el día quedaría libre aunque haya evento.
+    if (existente && existente.estado === 'ocupado') {
+      return res.status(409).json({
+        error: 'Esta fecha ya está ocupada por una cotización confirmada. Cancela esa cotización antes de bloquearla.'
+      });
+    }
 
     if (existente) {
       existente.estado = 'bloqueado_admin';
@@ -483,6 +584,12 @@ router.delete('/disponibilidad/:id', async function (req, res, next) {
 
     if (!registro) {
       return res.status(404).json({ error: 'Registro no encontrado.' });
+    }
+
+    // Solo se desbloquean bloqueos manuales; una fecha ocupada se libera
+    // cancelando o rechazando su cotización.
+    if (registro.estado !== 'bloqueado_admin') {
+      return res.status(409).json({ error: 'Esta fecha no es un bloqueo manual. Para liberarla, cancela la cotización.' });
     }
 
     await registro.deleteOne();

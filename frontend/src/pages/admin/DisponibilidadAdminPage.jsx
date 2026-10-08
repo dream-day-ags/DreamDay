@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react';
 import { adminService } from '../../services/adminService';
-import api from '../../services/api';
 import frontendLogger from '../../utils/frontendLogger';
 import { showToast } from '../../utils/toast';
 import {
@@ -24,8 +23,8 @@ export default function DisponibilidadAdminPage() {
   var [mes, setMes] = useState(hoy.getMonth() + 1);
   var [servicios, setServicios] = useState([]);
   var [servicioSeleccionado, setServicioSeleccionado] = useState('');
-  var [calendario, setCalendario] = useState([]);
-  var [bloqueos, setBloqueos] = useState([]);
+  var [calendario, setCalendario] = useState({}); // { 'YYYY-MM-DD': { bloqueo, ocupados, pendientes } }
+  var [bloqueos, setBloqueos] = useState([]); // [servicio] (para la capacidad diaria)
   var [loading, setLoading] = useState(false);
   var [loadingServicios, setLoadingServicios] = useState(true);
   var [diaSeleccionado, setDiaSeleccionado] = useState(null);
@@ -56,27 +55,20 @@ export default function DisponibilidadAdminPage() {
     cargarCalendario();
   }, [anio, mes, servicioSeleccionado]);
 
+  // Calendario del servicio seleccionado (ruta admin: incluye los ids
+  // de los bloqueos, necesarios para poder desbloquear)
   var cargarCalendario = async function () {
+    if (!servicioSeleccionado) return;
     setLoading(true);
     try {
-      // Usar endpoint público para obtener calendario del mes
-      var res = await api.get('/disponibilidad/mes?anio=' + anio + '&mes=' + mes);
-      var data = res.data.data || res.data;
-      setCalendario(data.calendario || []);
-
-      // También cargar bloqueos de la colección Disponibilidad
-      // para el servicio seleccionado
-      if (servicioSeleccionado) {
-        try {
-          var bloqRes = await api.get('/disponibilidad?fecha=' + anio + '-' + String(mes).padStart(2, '0') + '-01');
-          var bloqData = bloqRes.data.data || bloqRes.data || []; setBloqueos(Array.isArray(bloqData) ? bloqData : []);
-        } catch (e) {
-          setBloqueos([]);
-        }
-      }
+      var mesStr = anio + '-' + String(mes).padStart(2, '0');
+      var res = await adminService.getDisponibilidadServicio(servicioSeleccionado, mesStr);
+      var data = res.data.data || {};
+      setCalendario(data.dias || {});
+      setBloqueos(data.servicio ? [data.servicio] : []);
     } catch (err) {
       frontendLogger.error('Error cargando calendario admin', { error: err.message });
-      setCalendario([]);
+      setCalendario({});
     } finally {
       setLoading(false);
     }
@@ -154,27 +146,22 @@ export default function DisponibilidadAdminPage() {
     hoyDate.setHours(0, 0, 0, 0);
     if (fechaDia < hoyDate) return { estado: 'pasado', color: '' };
 
-    // Buscar en el calendario público
-    var calDia = calendario.find(function (c) { return c.dia === dia; });
-    if (!calDia) return { estado: 'disponible', color: 'verde' };
+    var info = calendario[fechaStr];
+    if (!info) return { estado: 'disponible', color: 'verde' };
 
-    // Buscar bloqueos específicos del servicio
-    var bloqueo = bloqueos.find(function (b) {
-      return b.fecha === fechaStr && String(b.servicioId) === String(servicioSeleccionado);
-    });
-
-    if (bloqueo) {
-      return { 
-        estado: bloqueo.estado === 'bloqueado_admin' ? 'bloqueado' : bloqueo.estado,
-        color: bloqueo.estado === 'bloqueado_admin' ? 'bloqueado' : 'rojo',
-        id: bloqueo._id
-      };
+    if (info.bloqueo) {
+      return { estado: 'bloqueado', color: 'bloqueado', id: info.bloqueo._id };
     }
 
-    return {
-      estado: calDia.color === 'rojo' ? 'ocupado' : calDia.color === 'amarillo' ? 'parcial' : 'disponible',
-      color: calDia.color
-    };
+    // Ocupado cuando las confirmadas llegan a la capacidad diaria
+    var capacidad = (bloqueos[0] && bloqueos[0].capacidadDiaria) || 1;
+    if (info.ocupados.length >= capacidad) {
+      return { estado: 'ocupado', color: 'rojo' };
+    }
+    if (info.ocupados.length > 0 || info.pendientes.length > 0) {
+      return { estado: 'parcial', color: 'amarillo' };
+    }
+    return { estado: 'disponible', color: 'verde' };
   };
 
   var esHoy = function (dia) {

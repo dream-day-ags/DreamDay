@@ -39,6 +39,11 @@ export const adminService = {
     return api.delete('/admin/disponibilidad/' + id);
   },
 
+  // Calendario de un servicio: { servicio, mes, dias: { 'YYYY-MM-DD': { bloqueo, ocupados, pendientes } } }
+  getDisponibilidadServicio: function (servicioId, mes) {
+    return api.get('/admin/disponibilidad/servicio/' + servicioId, { params: { mes: mes } });
+  },
+
   // --- Servicios (CRUD completo) ---
   getServicios: function () {
     return api.get('/admin/servicios');
