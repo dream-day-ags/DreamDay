@@ -40,6 +40,13 @@ var categoriaSchema = new mongoose.Schema({
     default: 0
     // 7 para comida/bebidas, 0 para postres/inflables/extras
   },
+  // Horas antes del evento para entregar y montar (orden del día).
+  // Las categorías antiguas no tienen el campo: ver utils/montaje.js
+  montajeHoras: {
+    type: Number,
+    min: 0,
+    max: 12
+  },
   createdAt: {
     type: Date,
     default: Date.now

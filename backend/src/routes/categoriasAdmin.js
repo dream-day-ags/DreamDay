@@ -18,6 +18,7 @@ var auth = require('../middleware/auth');
 var Categoria = require('../models/Categoria');
 var Servicio = require('../models/Servicio');
 var Cotizacion = require('../models/Cotizacion');
+var { horasMontaje, validarMontaje } = require('../utils/montaje');
 var logger = require('../config/logger');
 
 // Todas las rutas requieren autenticacion
@@ -42,6 +43,7 @@ router.get('/', async function (req, res, next) {
       });
       cat.totalServicios = totalServicios;
       cat.serviciosActivos = serviciosActivos;
+      cat.montajeHoras = horasMontaje(cat);
     }
 
     res.json({ data: categorias });
@@ -58,9 +60,13 @@ router.get('/', async function (req, res, next) {
  */
 router.post('/', async function (req, res, next) {
   try {
-    var { nombre, slug, icono, orden, anticipacionMinimaDias } = req.body;
+    var { nombre, slug, icono, orden, anticipacionMinimaDias, montajeHoras } = req.body;
 
     // Validaciones
+    if (montajeHoras !== undefined) {
+      var errMontaje = validarMontaje(montajeHoras);
+      if (errMontaje) return res.status(400).json({ error: errMontaje });
+    }
     if (!nombre || nombre.trim().length < 2) {
       return res.status(400).json({ error: 'El nombre debe tener al menos 2 caracteres.' });
     }
@@ -86,6 +92,7 @@ router.post('/', async function (req, res, next) {
       icono: icono || '✨',
       orden: typeof orden === 'number' ? orden : 0,
       anticipacionMinimaDias: typeof anticipacionMinimaDias === 'number' ? anticipacionMinimaDias : 0,
+      montajeHoras: typeof montajeHoras === 'number' ? montajeHoras : 0,
       activa: true
     });
 
@@ -118,7 +125,13 @@ router.patch('/:id', async function (req, res, next) {
       return res.status(404).json({ error: 'Categoría no encontrada.' });
     }
 
-    var { nombre, slug, icono, orden, anticipacionMinimaDias, activa } = req.body;
+    var { nombre, slug, icono, orden, anticipacionMinimaDias, activa, montajeHoras } = req.body;
+
+    if (montajeHoras !== undefined) {
+      var errMontaje = validarMontaje(montajeHoras);
+      if (errMontaje) return res.status(400).json({ error: errMontaje });
+      categoria.montajeHoras = montajeHoras;
+    }
 
     // Validar y actualizar nombre
     if (nombre !== undefined) {

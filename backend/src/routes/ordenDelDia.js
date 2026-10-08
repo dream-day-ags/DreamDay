@@ -7,8 +7,9 @@
    de entrega/recolección calculados.
    
    Reglas:
-   - Comida/Bebidas: entrega 1h ANTES (montaje)
-   - Todo lo demás: entrega a la hora del evento
+   - Entrega: horaInicio menos las horas de montaje de su categoría
+     (montajeHoras; antes era fijo: Comida/Bebidas 1h)
+   - Sin montaje: entrega a la hora del evento
    - Recoger: horaInicio + duracionHoras
    ============================================ */
 
@@ -17,6 +18,7 @@ var router = express.Router();
 var auth = require('../middleware/auth');
 var Cotizacion = require('../models/Cotizacion');
 var Servicio = require('../models/Servicio');
+var { horasMontaje } = require('../utils/montaje');
 var logger = require('../config/logger');
 
 router.use(auth);
@@ -75,7 +77,7 @@ router.get('/', async function (req, res, next) {
         var servDB = null;
         try {
           servDB = await Servicio.findById(servCot.servicioId)
-            .populate('categoria', 'nombre slug')
+            .populate('categoria', 'nombre slug montajeHoras')
             .select('nombre duracionHoras categoria contenido')
             .lean();
         } catch (err) {
@@ -85,13 +87,13 @@ router.get('/', async function (req, res, next) {
         var nombre = (servDB && servDB.nombre) || servCot.nombre || '—';
         var duracion = (servDB && servDB.duracionHoras) || 2;
         var contenido = (servDB && servDB.contenido) || '';
-        var catSlug = (servDB && servDB.categoria && servDB.categoria.slug) || '';
         var catNombre = (servDB && servDB.categoria && servDB.categoria.nombre) || '';
 
-        // Regla: Comida y Bebidas → 1h antes para montaje
-        var necesitaMontaje = catSlug === 'comida' || catSlug === 'bebidas';
+        // Montaje: horas antes que define cada categoría (utils/montaje.js)
+        var montaje = horasMontaje(servDB && servDB.categoria);
+        var necesitaMontaje = montaje > 0;
         var horaEntrega = necesitaMontaje
-          ? sumarHoras(horaInicio, -1)
+          ? sumarHoras(horaInicio, -montaje)
           : horaInicio;
         var horaRecoger = sumarHoras(horaInicio, duracion);
 
@@ -104,7 +106,8 @@ router.get('/', async function (req, res, next) {
           contenido: contenido,
           horaEntrega: horaEntrega,
           horaRecoger: horaRecoger,
-          necesitaMontaje: necesitaMontaje
+          necesitaMontaje: necesitaMontaje,
+          horasMontaje: montaje
         });
       }
 
