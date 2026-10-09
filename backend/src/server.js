@@ -41,7 +41,7 @@ app.use(helmet());
 
 app.use(cors({
   origin: process.env.NODE_ENV === 'production'
-    ? (process.env.FRONTEND_URL || 'https://dream-day-six.vercel.app')
+    ? (process.env.FRONTEND_URL || 'https://dream-day-pearl.vercel.app')
     : 'http://localhost:5173',
   credentials: true
 }));

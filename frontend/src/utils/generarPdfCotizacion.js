@@ -401,7 +401,7 @@ export function generarPdfCotizacion(cotizacion, modo) {
   y += 4.5;
   doc.text('Email: contacto@dreamday.mx', margin, y);
   y += 4.5;
-  doc.text('Web: dream-day-six.vercel.app', margin, y);
+  doc.text('Web: dream-day-pearl.vercel.app', margin, y);
   y += 8;
 
   // Términos
