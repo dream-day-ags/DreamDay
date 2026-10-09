@@ -10,6 +10,7 @@
    ============================================ */
 
 var express = require('express');
+var crypto = require('crypto');
 var router = express.Router();
 var auth = require('../middleware/auth');
 var Usuario = require('../models/Usuario');
@@ -20,7 +21,7 @@ var logger = require('../config/logger');
 router.use(auth);
 
 function generarOTP() {
-  return String(Math.floor(100000 + Math.random() * 900000));
+  return String(crypto.randomInt(100000, 1000000)); // generador seguro
 }
 
 /* ── GET /api/auth/settings ────────────────────────────────── */
@@ -82,7 +83,19 @@ router.post('/mfa/confirmar', async function (req, res, next) {
     var { codigo } = req.body;
     var mfaDoc = await MfaCode.findOne({ usuarioId: req.usuario._id, tipo: 'activar_mfa', usado: false });
 
-    if (!mfaDoc || mfaDoc.codigo !== String(codigo).trim()) {
+    if (!mfaDoc) {
+      return res.status(401).json({ error: 'Código incorrecto o expirado.' });
+    }
+
+    // Máximo 3 intentos por código (igual que el login con MFA)
+    mfaDoc.intentos = (mfaDoc.intentos || 0) + 1;
+    if (mfaDoc.intentos > 3) {
+      await MfaCode.deleteOne({ _id: mfaDoc._id });
+      return res.status(429).json({ error: 'Demasiados intentos. Solicita un nuevo código.' });
+    }
+
+    if (mfaDoc.codigo !== String(codigo).trim()) {
+      await mfaDoc.save();
       return res.status(401).json({ error: 'Código incorrecto o expirado.' });
     }
 

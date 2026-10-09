@@ -128,7 +128,7 @@ export default function AdminUserPage() {
               </div>
               <div className="adminuser-field">
                 <label>Contraseña</label>
-                <input type="password" placeholder="Mínimo 6 caracteres" value={nuevoUser.password}
+                <input type="password" placeholder="Mínimo 8 caracteres" value={nuevoUser.password}
                   onChange={e => setNuevoUser({ ...nuevoUser, password: e.target.value })} />
               </div>
               <div className="adminuser-field">

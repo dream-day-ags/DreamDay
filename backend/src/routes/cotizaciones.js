@@ -12,6 +12,8 @@ var Servicio = require('../models/Servicio');
 var { generarCodigoReferencia } = require('../utils/generarCodigo');
 var emailService = require('../services/emailService');
 var pushService = require('../services/pushService');
+var limites = require('../middleware/limites');
+var crypto = require('crypto');
 var logger = require('../config/logger');
 
 /**
@@ -40,7 +42,7 @@ function sumarHorasStr(horaStr, horas) {
  *   servicios: [{ servicioId, cantidad, notas }]
  * }
  */
-router.post('/', async function (req, res, next) {
+router.post('/', limites.crearCotizacion, async function (req, res, next) {
   try {
     var body = req.body;
 
@@ -276,18 +278,22 @@ setInterval(function () {
  * POST /api/cotizaciones/solicitar-acceso
  * Envía un código de 6 dígitos al email del cliente
  */
-router.post('/solicitar-acceso', async function (req, res, next) {
+router.post('/solicitar-acceso', limites.solicitarCodigo, async function (req, res, next) {
   try {
-    var email = (req.body.email || '').trim().toLowerCase();
+    var email = String(req.body.email || '').trim().toLowerCase();
 
     if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       return res.status(400).json({ error: 'Email inválido.' });
     }
 
+    // Misma respuesta exista o no el email: así nadie puede averiguar
+    // quién es cliente probando correos (privacidad)
+    var respuesta = { mensaje: 'Si hay cotizaciones con ' + email + ', te enviamos un código.' };
+
     // Verificar que existe al menos 1 cotización con ese email
-    var existe = await Cotizacion.findOne({ 'cliente.email': email });
+    var existe = await Cotizacion.exists({ 'cliente.email': email });
     if (!existe) {
-      return res.status(404).json({ error: 'No se encontraron cotizaciones con ese email.' });
+      return res.json(respuesta);
     }
 
     // Rate limit: no enviar más de 1 código cada 60 segundos al mismo email
@@ -296,8 +302,8 @@ router.post('/solicitar-acceso', async function (req, res, next) {
       return res.status(429).json({ error: 'Ya se envió un código. Espera 1 minuto.' });
     }
 
-    // Generar código de 6 dígitos
-    var codigo = String(Math.floor(100000 + Math.random() * 900000));
+    // Código de 6 dígitos con generador seguro
+    var codigo = String(crypto.randomInt(100000, 1000000));
 
     // Guardar con expiración de 10 minutos
     codigosVerificacion[email] = {
@@ -315,7 +321,7 @@ router.post('/solicitar-acceso', async function (req, res, next) {
       context: { email: email }
     });
 
-    res.json({ mensaje: 'Código enviado a ' + email });
+    res.json(respuesta);
 
   } catch (err) {
     next(err);
@@ -326,10 +332,10 @@ router.post('/solicitar-acceso', async function (req, res, next) {
  * POST /api/cotizaciones/verificar-acceso
  * Verifica el código y retorna todas las cotizaciones del email
  */
-router.post('/verificar-acceso', async function (req, res, next) {
+router.post('/verificar-acceso', limites.verificarCodigo, async function (req, res, next) {
   try {
-    var email = (req.body.email || '').trim().toLowerCase();
-    var codigo = (req.body.codigo || '').trim();
+    var email = String(req.body.email || '').trim().toLowerCase();
+    var codigo = String(req.body.codigo || '').trim();
 
     if (!email || !codigo) {
       return res.status(400).json({ error: 'Email y código son requeridos.' });

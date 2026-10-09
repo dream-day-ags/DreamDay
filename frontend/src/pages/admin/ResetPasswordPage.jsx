@@ -39,7 +39,7 @@ export default function ResetPasswordPage() {
     e.preventDefault();
     setError('');
     if (form.nueva !== form.confirmar) { setError('Las contraseñas no coinciden'); return; }
-    if (form.nueva.length < 6) { setError('Mínimo 6 caracteres'); return; }
+    if (form.nueva.length < 8) { setError('Mínimo 8 caracteres'); return; }
     setLoading(true);
     try {
       await api.post('/auth/password/reset', { token, nuevaPassword: form.nueva });

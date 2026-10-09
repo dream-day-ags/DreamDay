@@ -50,8 +50,8 @@ export default function SettingsPage() {
     if (passwordForm.nueva !== passwordForm.confirmar) {
       showToast('Las contraseñas no coinciden', 'error'); return;
     }
-    if (passwordForm.nueva.length < 6) {
-      showToast('Mínimo 6 caracteres', 'error'); return;
+    if (passwordForm.nueva.length < 8) {
+      showToast('Mínimo 8 caracteres', 'error'); return;
     }
     setGuardando('password');
     try {

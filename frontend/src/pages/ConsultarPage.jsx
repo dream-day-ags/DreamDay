@@ -56,8 +56,9 @@ function ConsultarPage() {
     if (!email.trim()) return;
     setCargando(true); setError(''); setMensajeExito('');
     try {
+      // El backend responde igual exista o no el correo (privacidad)
       await api.post('/cotizaciones/solicitar-acceso', { email: email.trim() });
-      setMensajeExito('Código enviado a ' + email);
+      setMensajeExito('Si hay cotizaciones con ' + email.trim() + ', te enviamos un código. Revisa tu correo.');
       setModo('verificar');
     } catch (err) {
       setError(err.response?.data?.error || 'Error al enviar el código');

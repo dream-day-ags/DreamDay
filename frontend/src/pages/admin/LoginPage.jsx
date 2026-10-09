@@ -139,7 +139,7 @@ export default function LoginPage() {
     if (!otpCode.trim()) { setError('Ingresa el código'); return; }
     if (!nuevaPassword.trim()) { setError('Ingresa la nueva contraseña'); return; }
     if (nuevaPassword !== confirmarPassword) { setError('Las contraseñas no coinciden'); return; }
-    if (nuevaPassword.length < 6) { setError('Mínimo 6 caracteres'); return; }
+    if (nuevaPassword.length < 8) { setError('Mínimo 8 caracteres'); return; }
     setLoading(true);
     try {
       await api.post('/auth/password/reset', { token: otpCode, nuevaPassword });
@@ -181,7 +181,7 @@ export default function LoginPage() {
     setError('');
     if (!nuevaPassword.trim()) { setError('Ingresa la nueva contraseña'); return; }
     if (nuevaPassword !== confirmarPassword) { setError('Las contraseñas no coinciden'); return; }
-    if (nuevaPassword.length < 6) { setError('Mínimo 6 caracteres'); return; }
+    if (nuevaPassword.length < 8) { setError('Mínimo 8 caracteres'); return; }
     setLoading(true);
     try {
       await api.post('/auth/password/reset', { token: resetToken, nuevaPassword });
@@ -378,7 +378,7 @@ export default function LoginPage() {
             <div className="login-field">
               <label className="login-label">Nueva contraseña</label>
               <input type="password" className="login-input"
-                placeholder="Mínimo 6 caracteres"
+                placeholder="Mínimo 8 caracteres"
                 value={nuevaPassword}
                 onChange={(e) => { setNuevaPassword(e.target.value); setError(''); }}
                 disabled={loading} />
@@ -452,7 +452,7 @@ export default function LoginPage() {
             <div className="login-field">
               <label className="login-label">Nueva contraseña</label>
               <input type="password" className="login-input"
-                placeholder="Mínimo 6 caracteres"
+                placeholder="Mínimo 8 caracteres"
                 value={nuevaPassword}
                 onChange={(e) => { setNuevaPassword(e.target.value); setError(''); }}
                 disabled={loading} autoFocus />

@@ -28,6 +28,7 @@ var PasswordReset = require('../models/PasswordReset');
 var auth = require('../middleware/auth');
 var emailService = require('../services/emailService');
 var pushService = require('../services/pushService');
+var limites = require('../middleware/limites');
 var logger = require('../config/logger');
 
 // Rate limit estricto para login
@@ -50,9 +51,18 @@ var recoveryLimiter = rateLimit({
   validate: false
 });
 
+// true si todos los valores son textos no vacíos. Los datos del body pueden
+// llegar como objetos o listas (ej. intentos de inyección): se rechazan con 400.
+function sonTextos() {
+  for (var i = 0; i < arguments.length; i++) {
+    if (typeof arguments[i] !== 'string' || arguments[i].trim() === '') return false;
+  }
+  return true;
+}
+
 // Generar código OTP de 6 dígitos
 function generarOTP() {
-  return String(Math.floor(100000 + Math.random() * 900000));
+  return String(crypto.randomInt(100000, 1000000)); // generador seguro
 }
 
 // Generar token único seguro
@@ -122,7 +132,7 @@ async function generarTokens(usuario, req, diasRefresh) {
 router.post('/login', loginLimiter, async function (req, res, next) {
   try {
     var { email, password } = req.body;
-    if (!email || !password) {
+    if (!sonTextos(email, password)) {
       return res.status(400).json({ error: 'Email y contraseña son obligatorios.' });
     }
 
@@ -202,10 +212,10 @@ router.post('/login', loginLimiter, async function (req, res, next) {
 });
 
 /* ── POST /api/auth/mfa/verificar ──────────────────────────── */
-router.post('/mfa/verificar', async function (req, res, next) {
+router.post('/mfa/verificar', limites.verificarCodigo, async function (req, res, next) {
   try {
     var { usuarioId, codigo } = req.body;
-    if (!usuarioId || !codigo) {
+    if (!sonTextos(usuarioId, String(codigo || '')) || !/^[a-f0-9]{24}$/i.test(usuarioId)) {
       return res.status(400).json({ error: 'usuarioId y código son obligatorios.' });
     }
 
@@ -261,7 +271,7 @@ router.post('/mfa/verificar', async function (req, res, next) {
 router.post('/refresh', async function (req, res, next) {
   try {
     var { refreshToken } = req.body;
-    if (!refreshToken) {
+    if (!sonTextos(refreshToken)) {
       return res.status(400).json({ error: 'Refresh token requerido.' });
     }
 
@@ -336,10 +346,11 @@ router.post('/password/solicitar', recoveryLimiter, async function (req, res, ne
     // metodo: 'email' | 'sms' | 'llamada'
     var metodoValido = ['email', 'sms', 'llamada'].includes(metodo) ? metodo : 'email';
 
-    var usuario = await Usuario.findOne({ email: email ? email.toLowerCase().trim() : '' });
-
     // Respuesta genérica por seguridad (no revelar si existe el email)
     var respuestaGenerica = { data: { mensaje: 'Si el correo existe, recibirás instrucciones.' } };
+    if (!sonTextos(email)) return res.json(respuestaGenerica);
+
+    var usuario = await Usuario.findOne({ email: email.toLowerCase().trim() });
 
     if (!usuario || !usuario.activo) {
       return res.json(respuestaGenerica);
@@ -373,12 +384,12 @@ router.post('/password/solicitar', recoveryLimiter, async function (req, res, ne
 router.post('/password/reset', async function (req, res, next) {
   try {
     var { token, nuevaPassword } = req.body;
-    if (!token || !nuevaPassword) {
+    if (!sonTextos(token, nuevaPassword)) {
       return res.status(400).json({ error: 'Token y nueva contraseña son obligatorios.' });
     }
 
-    if (nuevaPassword.length < 6) {
-      return res.status(400).json({ error: 'La contraseña debe tener mínimo 6 caracteres.' });
+    if (nuevaPassword.length < 8) {
+      return res.status(400).json({ error: 'La contraseña debe tener mínimo 8 caracteres.' });
     }
 
     var resetDoc = await PasswordReset.findOne({ token, usado: false });
@@ -410,7 +421,7 @@ router.post('/password/reset', async function (req, res, next) {
 router.post('/password/cambiar', auth, async function (req, res, next) {
   try {
     var { passwordActual, nuevaPassword } = req.body;
-    if (!passwordActual || !nuevaPassword) {
+    if (!sonTextos(passwordActual, nuevaPassword)) {
       return res.status(400).json({ error: 'Contraseña actual y nueva son obligatorias.' });
     }
 
@@ -420,8 +431,8 @@ router.post('/password/cambiar', auth, async function (req, res, next) {
       return res.status(401).json({ error: 'Contraseña actual incorrecta.' });
     }
 
-    if (nuevaPassword.length < 6) {
-      return res.status(400).json({ error: 'Mínimo 6 caracteres.' });
+    if (nuevaPassword.length < 8) {
+      return res.status(400).json({ error: 'La contraseña debe tener mínimo 8 caracteres.' });
     }
 
     usuario.password = nuevaPassword;
@@ -436,7 +447,7 @@ router.post('/password/cambiar', auth, async function (req, res, next) {
 router.post('/pregunta-secreta', auth, async function (req, res, next) {
   try {
     var { pregunta, respuesta } = req.body;
-    if (!pregunta || !respuesta) {
+    if (!sonTextos(pregunta, respuesta)) {
       return res.status(400).json({ error: 'Pregunta y respuesta son obligatorias.' });
     }
 
@@ -455,7 +466,10 @@ router.post('/pregunta-secreta', auth, async function (req, res, next) {
 router.post('/pregunta-secreta/verificar', recoveryLimiter, async function (req, res, next) {
   try {
     var { email, respuesta } = req.body;
-    var usuario = await Usuario.findOne({ email: email ? email.toLowerCase().trim() : '' })
+    if (!sonTextos(email, respuesta)) {
+      return res.status(400).json({ error: 'Email y respuesta son obligatorios.' });
+    }
+    var usuario = await Usuario.findOne({ email: email.toLowerCase().trim() })
       .select('+preguntaSecreta');
 
     if (!usuario || !usuario.preguntaSecreta || !usuario.preguntaSecreta.respuestaHash) {

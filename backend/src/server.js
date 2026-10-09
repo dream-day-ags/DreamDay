@@ -48,6 +48,8 @@ app.use(cors({
 
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
+// Quitar operadores NoSQL ($ne, $gt...) del body antes de las rutas
+app.use(require('./middleware/sanitizar'));
 app.use(correlationIdMiddleware);
 app.use(requestLogger);
 app.use('/uploads', express.static(path.join(__dirname, '../uploads')));

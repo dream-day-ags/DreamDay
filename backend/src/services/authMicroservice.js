@@ -105,7 +105,7 @@ var AuthService = {
   // ── MFA: generar y enviar OTP ──────────────────────────────
   async generarOTP(usuarioId, tipo) {
     await MfaCode.deleteMany({ usuarioId, tipo });
-    var otp = String(Math.floor(100000 + Math.random() * 900000));
+    var otp = String(require('crypto').randomInt(100000, 1000000));
     await MfaCode.create({ usuarioId, codigo: otp, tipo });
     return otp;
   },

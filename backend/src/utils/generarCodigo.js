@@ -10,8 +10,11 @@
    Cambia automaticamente por anio y mes.
    ============================================ */
 
+var crypto = require('crypto');
 var Cotizacion = require('../models/Cotizacion');
 
+// Generador seguro: el código permite consultar la cotización sin login,
+// así que no debe ser predecible
 var CARACTERES = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
 
 /**
@@ -31,7 +34,7 @@ async function generarCodigoReferencia() {
   while (existe) {
     var aleatorio = '';
     for (var i = 0; i < 4; i++) {
-      aleatorio += CARACTERES.charAt(Math.floor(Math.random() * CARACTERES.length));
+      aleatorio += CARACTERES.charAt(crypto.randomInt(CARACTERES.length));
     }
     codigo = prefijo + aleatorio;
 
