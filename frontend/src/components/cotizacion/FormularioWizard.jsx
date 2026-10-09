@@ -87,7 +87,8 @@ function FormularioWizard() {
     telefono: '',
     ubicacion: '',
     codigoPostal: '',
-    notas: ''
+    notas: '',
+    aceptaPrivacidad: false
   });
 
   // Actualizar un campo del formulario
@@ -243,6 +244,10 @@ function FormularioWizard() {
         showToast('El código postal debe tener 5 dígitos', 'error');
         return false;
       }
+      if (!formData.aceptaPrivacidad) {
+        showToast('Debes aceptar el aviso de privacidad', 'error');
+        return false;
+      }
       return true;
     }
 
@@ -307,7 +312,8 @@ function FormularioWizard() {
             cantidad: parseInt(s.cantidad),
             notas: ''
           };
-        })
+        }),
+        aceptaPrivacidad: formData.aceptaPrivacidad
       };
 
       var respuesta = await cotizacionesService.crear(datos);
@@ -414,6 +420,7 @@ function FormularioWizard() {
               ubicacion={formData.ubicacion}
               codigoPostal={formData.codigoPostal}
               notas={formData.notas}
+              aceptaPrivacidad={formData.aceptaPrivacidad}
               onUpdate={updateField}
             />
           )}

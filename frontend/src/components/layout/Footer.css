@@ -102,6 +102,15 @@
   font-size: 0.85rem;
 }
 
+.footer-legal-link {
+  color: var(--cafe-suave);
+  text-decoration: underline;
+}
+
+.footer-legal-link:hover {
+  color: var(--cafe-claro);
+}
+
 /* === Responsive === */
 @media (min-width: 1024px) {
   .footer-container {

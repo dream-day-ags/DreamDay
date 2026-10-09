@@ -89,6 +89,11 @@ router.post('/', limites.crearCotizacion, async function (req, res, next) {
       return res.status(400).json({ error: 'Debe seleccionar al menos un servicio.' });
     }
 
+    // Consentimiento del aviso de privacidad (se guarda la fecha)
+    if (body.aceptaPrivacidad !== true) {
+      return res.status(400).json({ error: 'Debes aceptar el aviso de privacidad.' });
+    }
+
     // ---- Verificar que los servicios existen ----
     var serviciosIds = body.servicios.map(function (s) { return s.servicioId; });
     var serviciosDB = await Servicio.find({
@@ -134,6 +139,7 @@ router.post('/', limites.crearCotizacion, async function (req, res, next) {
       },
       servicios: serviciosCotizados,
       estado: 'pendiente',
+      privacidadAceptada: new Date(),
       creadoPorIP: req.ip
     });
 

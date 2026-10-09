@@ -6,6 +6,7 @@ import HomePage from './pages/HomePage';
 import CotizarPage from './pages/CotizarPage';
 import DisponibilidadPage from './pages/DisponibilidadPage';
 import ConsultarPage from './pages/ConsultarPage';
+import AvisoPrivacidadPage from './pages/AvisoPrivacidadPage';
 import LoginPage from './pages/admin/LoginPage';
 import AdminLayout from './components/admin/AdminLayout';
 import ProtectedRoute from './components/admin/ProtectedRoute';
@@ -32,6 +33,7 @@ function App() {
           <Route path="/cotizar" element={<CotizarPage />} />
           <Route path="/disponibilidad" element={<DisponibilidadPage />} />
           <Route path="/mi-cotizacion" element={<ConsultarPage />} />
+          <Route path="/aviso-de-privacidad" element={<AvisoPrivacidadPage />} />
           <Route path="/sso-demo" element={<SSODemoPage />} />
         </Route>
         <Route path="/admin/reset-password" element={<ResetPasswordPage />} />

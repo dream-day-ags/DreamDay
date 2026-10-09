@@ -1,0 +1,61 @@
+/* ============================================
+   DREAM DAY — AvisoPrivacidadPage.css
+   ============================================ */
+
+.aviso-page {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 2rem 1rem 3rem;
+  color: var(--texto-medio);
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  line-height: 1.7;
+}
+
+.aviso-titulo {
+  font-family: var(--font-heading);
+  font-size: 2.2rem;
+  color: var(--texto-oscuro);
+  text-align: center;
+  margin: 0 0 0.3rem;
+}
+
+.aviso-fecha {
+  text-align: center;
+  font-size: 0.85rem;
+  margin: 0 0 2rem;
+}
+
+.aviso-page section {
+  margin-bottom: 1.8rem;
+}
+
+.aviso-page h2 {
+  font-family: var(--font-heading);
+  font-size: 1.35rem;
+  color: var(--texto-oscuro);
+  margin: 0 0 0.5rem;
+}
+
+.aviso-page ul {
+  margin: 0.4rem 0 0.8rem;
+  padding-left: 1.3rem;
+}
+
+.aviso-page a {
+  color: var(--cafe-claro);
+  word-break: break-word;
+}
+
+.aviso-page strong {
+  color: var(--texto-oscuro);
+}
+
+/* Dato del negocio que falta completar en config/negocio.js */
+.aviso-pendiente {
+  background: #fff3cd;
+  color: #8a6d00;
+  padding: 0 0.3rem;
+  border-radius: 4px;
+  font-weight: 600;
+}

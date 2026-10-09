@@ -6,6 +6,7 @@
    Responsive: 4 col → 2 col → 1 col
    ============================================ */
 
+import { Link } from 'react-router-dom';
 import { Phone, Mail, MapPin } from 'lucide-react';
 import './Footer.css';
 
@@ -155,6 +156,7 @@ function Footer() {
       {/* Bottom bar */}
       <div className="footer-bottom">
         <p>&copy; {currentYear} Dream Day — Todo para tu evento. Todos los derechos reservados.</p>
+        <p><Link to="/aviso-de-privacidad" className="footer-legal-link">Aviso de privacidad</Link></p>
       </div>
     </footer>
   );

@@ -101,6 +101,10 @@ var cotizacionSchema = new mongoose.Schema({
   creadoPorIP: {
     type: String
   },
+  // Fecha en que el cliente aceptó el aviso de privacidad
+  privacidadAceptada: {
+    type: Date
+  },
   createdAt: {
     type: Date,
     default: Date.now

@@ -5,11 +5,12 @@
    - Nombre, Email, Telefono
    - Ubicacion del evento, Codigo Postal
    - Notas adicionales (opcional)
+   - Aceptar el aviso de privacidad (obligatorio)
    
    ★ Demuestra: validacion en tiempo real
    ============================================ */
 
-function PasoDatos({ nombre, email, telefono, ubicacion, codigoPostal, notas, onUpdate }) {
+function PasoDatos({ nombre, email, telefono, ubicacion, codigoPostal, notas, aceptaPrivacidad, onUpdate }) {
   return (
     <div>
       <h3 style={{
@@ -122,6 +123,20 @@ function PasoDatos({ nombre, email, telefono, ubicacion, codigoPostal, notas, on
       }}>
         <strong style={{ color: 'var(--texto-oscuro)' }}>🔒 Privacidad:</strong> Tus datos solo
         se usan para contactarte sobre esta cotización. No compartimos tu información.
+        <label className="paso-datos-privacidad">
+          <input
+            type="checkbox"
+            checked={aceptaPrivacidad}
+            onChange={function (e) { onUpdate('aceptaPrivacidad', e.target.checked); }}
+          />
+          <span>
+            He leído y acepto el{' '}
+            {/* Nueva pestaña para no perder lo que ya llenó */}
+            <a href="/aviso-de-privacidad" target="_blank" rel="noopener noreferrer">
+              aviso de privacidad
+            </a> *
+          </span>
+        </label>
       </div>
     </div>
   );

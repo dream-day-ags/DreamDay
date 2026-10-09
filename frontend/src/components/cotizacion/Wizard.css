@@ -328,6 +328,29 @@
 }
 
 /* === PASO 3: Datos === */
+.paso-datos-privacidad {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  margin-top: 0.8rem;
+  color: var(--texto-oscuro);
+  cursor: pointer;
+}
+
+.paso-datos-privacidad input {
+  width: 18px;
+  height: 18px;
+  margin-top: 0.15rem;
+  flex-shrink: 0;
+  accent-color: var(--cafe-claro);
+  cursor: pointer;
+}
+
+.paso-datos-privacidad a {
+  color: var(--cafe-claro);
+  text-decoration: underline;
+}
+
 .paso-datos-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
