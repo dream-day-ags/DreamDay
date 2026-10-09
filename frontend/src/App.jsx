@@ -7,6 +7,7 @@ import CotizarPage from './pages/CotizarPage';
 import DisponibilidadPage from './pages/DisponibilidadPage';
 import ConsultarPage from './pages/ConsultarPage';
 import AvisoPrivacidadPage from './pages/AvisoPrivacidadPage';
+import AvisoPrivacidadModal from './components/legal/AvisoPrivacidadModal';
 import LoginPage from './pages/admin/LoginPage';
 import AdminLayout from './components/admin/AdminLayout';
 import ProtectedRoute from './components/admin/ProtectedRoute';
@@ -27,6 +28,7 @@ function App() {
   return (
     <AuthProvider>
       <ScrollToTop />
+      <AvisoPrivacidadModal />
       <Routes>
         <Route element={<Layout />}>
           <Route path="/" element={<HomePage />} />

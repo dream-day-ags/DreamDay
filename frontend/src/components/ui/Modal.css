@@ -153,6 +153,14 @@
   min-height: 44px;
 }
 
+/* Enlaces con estilo de botón (ej. "Leer aviso completo") */
+a.modal-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+
 .modal-btn-primario {
   background: linear-gradient(135deg, var(--cafe-claro, #C9A68D), var(--cafe-pastel, #D4B8A5));
   border: none;

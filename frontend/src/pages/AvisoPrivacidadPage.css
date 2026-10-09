@@ -40,6 +40,7 @@
 .aviso-page ul {
   margin: 0.4rem 0 0.8rem;
   padding-left: 1.3rem;
+  list-style: disc; /* los estilos globales quitan las viñetas */
 }
 
 .aviso-page a {
