@@ -42,7 +42,6 @@ var refreshTokenSchema = new mongoose.Schema({
   }
 });
 
-refreshTokenSchema.index({ token: 1 });
 refreshTokenSchema.index({ expiracion: 1 }, { expireAfterSeconds: 0 });
 
 module.exports = mongoose.model('RefreshToken', refreshTokenSchema);

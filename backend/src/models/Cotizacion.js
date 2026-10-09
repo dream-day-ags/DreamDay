@@ -116,7 +116,6 @@ cotizacionSchema.pre('save', function () {
 });
 
 // Indices
-cotizacionSchema.index({ codigoReferencia: 1 });
 cotizacionSchema.index({ estado: 1, createdAt: -1 });
 cotizacionSchema.index({ 'evento.fecha': 1 });
 cotizacionSchema.index({ 'cliente.email': 1 });

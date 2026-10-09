@@ -268,7 +268,7 @@ function OrdenDelDiaPage() {
 
           {/* Leyenda */}
           <div className="orden-leyenda">
-            <div><span className="leyenda-montaje">■</span> Naranja = 1h antes para montaje (Comida/Bebidas)</div>
+            <div><span className="leyenda-montaje">■</span> Naranja = se entrega antes del evento para montaje (horas según la categoría)</div>
             <div><span className="leyenda-eq1">■</span> Equipo 1 · <span className="leyenda-eq2">■</span> Equipo 2 — Toca el número para asignar</div>
           </div>
         </>

@@ -265,7 +265,7 @@ export function generarPdfOrdenDelDia(data, equipoFiltro, asignaciones) {
   doc.setTextColor.apply(doc, COLORES.naranja);
   doc.text('*', margin, y);
   doc.setTextColor.apply(doc, COLORES.textoMedio);
-  doc.text(' Hora naranja = 1h antes para montaje (Comida/Bebidas)   > = contenido a cargar', margin + 3, y);
+  doc.text(' Hora naranja = se entrega antes del evento para montaje   > = contenido a cargar', margin + 3, y);
 
   // ══════════════════════════════════════════
   // FOOTER

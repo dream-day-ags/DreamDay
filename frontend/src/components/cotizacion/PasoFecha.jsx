@@ -30,6 +30,15 @@ function PasoFecha({ fecha, horaInicio, personas, servicios, onUpdate, onAvisosC
     return String(nh).padStart(2, '0') + ':' + String(nm).padStart(2, '0');
   }
 
+  // Horas de montaje de la categoría del servicio (las define el admin).
+  // Carritos guardados antes de este campo: regla anterior (Comida y
+  // Bebidas = 1h), igual que el backend (utils/montaje.js).
+  function horasMontajeDe(s) {
+    if (typeof s.categoriaMontaje === 'number') return s.categoriaMontaje;
+    var cat = (s.categoria || '').toLowerCase();
+    return cat === 'comida' || cat === 'bebidas' ? 1 : 0;
+  }
+
   // Calcular mínimo de personas requerido por los servicios del carrito
   var minPersonas = 1;
   if (servicios && servicios.length > 0) {
@@ -313,11 +322,11 @@ function PasoFecha({ fecha, horaInicio, personas, servicios, onUpdate, onAvisosC
             </div>
             {/* Filas */}
             {servicios.map(function (s, idx) {
-              var cat = (s.categoria || '').toLowerCase();
-              var necesitaMontaje = cat === 'comida' || cat === 'bebidas';
+              var montaje = horasMontajeDe(s);
+              var necesitaMontaje = montaje > 0;
               var dur = s.duracionHoras || 2;
               var entrega = necesitaMontaje
-                ? sumarHorasHelper(horaInicio, -1)
+                ? sumarHorasHelper(horaInicio, -montaje)
                 : horaInicio;
               var recoger = sumarHorasHelper(horaInicio, dur);
 
@@ -366,7 +375,7 @@ function PasoFecha({ fecha, horaInicio, personas, servicios, onUpdate, onAvisosC
             background: 'var(--cafe-muy-claro, #FDF9F5)',
             borderTop: '1px solid var(--cafe-suave, #E8D5C4)'
           }}>
-            <span style={{ color: '#e67e22', fontWeight: '700' }}>*</span> Comida y Bebidas se entregan 1h antes para montaje
+            <span style={{ color: '#e67e22', fontWeight: '700' }}>*</span> Hora en naranja: se entrega antes del evento para montaje
           </div>
         </div>
       )}

@@ -46,7 +46,6 @@ var sessionSchema = new mongoose.Schema({
 
 // Índices para consultas rápidas
 sessionSchema.index({ usuarioId: 1, activa: 1 });
-sessionSchema.index({ tokenId: 1 });
 // TTL: eliminar automáticamente sesiones expiradas
 sessionSchema.index({ expiracion: 1 }, { expireAfterSeconds: 0 });
 

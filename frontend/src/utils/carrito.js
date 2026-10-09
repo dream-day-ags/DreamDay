@@ -31,6 +31,7 @@ var carritoStorage = {
       nombre: servicio.nombre,
       categoria: servicio.categoria,
       categoriaAnticipacion: servicio.categoriaAnticipacion || 0,
+      categoriaMontaje: servicio.categoriaMontaje,
       descripcionCorta: servicio.descripcionCorta,
       requisitoMinimo: servicio.requisitoMinimo,
       duracionHoras: servicio.duracionHoras,

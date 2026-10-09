@@ -45,6 +45,7 @@ function CategoriasPage() {
     icono: '✨',
     orden: 0,
     anticipacionMinimaDias: 0,
+    montajeHoras: 0,
     activa: true
   });
 
@@ -90,6 +91,7 @@ function CategoriasPage() {
       icono: '✨',
       orden: categorias.length,
       anticipacionMinimaDias: 0,
+      montajeHoras: 0,
       activa: true
     });
     setModalForm(true);
@@ -104,6 +106,7 @@ function CategoriasPage() {
       icono: cat.icono || '✨',
       orden: cat.orden || 0,
       anticipacionMinimaDias: cat.anticipacionMinimaDias || 0,
+      montajeHoras: cat.montajeHoras || 0,
       activa: cat.activa
     });
     setModalForm(true);
@@ -269,6 +272,12 @@ function CategoriasPage() {
                         : 'Sin anticipación'}
                     </span>
                   </div>
+                  {cat.montajeHoras > 0 && (
+                    <div className="stat">
+                      <Clock size={14} />
+                      <span>Montaje {cat.montajeHoras}h antes</span>
+                    </div>
+                  )}
                   <div className="stat">
                     <span className="orden-label">Orden:</span>
                     <span>{cat.orden}</span>
@@ -381,6 +390,22 @@ function CategoriasPage() {
               />
               <span className="field-hint">Días mínimos antes del evento</span>
             </div>
+          </div>
+
+          <div className="cat-form-field">
+            <label>Montaje (horas antes del evento)</label>
+            <input
+              type="number"
+              min="0"
+              max="12"
+              step="0.5"
+              value={formData.montajeHoras}
+              onChange={function (e) {
+                var horas = parseFloat(e.target.value);
+                handleChange('montajeHoras', isNaN(horas) ? 0 : Math.min(12, Math.max(0, horas)));
+              }}
+            />
+            <span className="field-hint">Cuánto antes se entrega para montar (orden del día). 0 = a la hora del evento</span>
           </div>
 
           <div className="cat-form-actions">

@@ -34,6 +34,5 @@ var passwordResetSchema = new mongoose.Schema({
   }
 });
 
-passwordResetSchema.index({ token: 1 });
 
 module.exports = mongoose.model('PasswordReset', passwordResetSchema);

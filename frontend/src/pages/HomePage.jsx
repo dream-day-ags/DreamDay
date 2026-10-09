@@ -98,6 +98,7 @@ function HomePage() {
       nombre: servicio.nombre,
       categoria: servicio.categoria ? servicio.categoria.nombre : '',
       categoriaAnticipacion: servicio.categoria ? (servicio.categoria.anticipacionMinimaDias || 0) : 0,
+      categoriaMontaje: servicio.categoria ? servicio.categoria.montajeHoras : undefined,
       descripcionCorta: servicio.descripcionCorta,
       requisitoMinimo: servicio.requisitoMinimo,
       duracionHoras: servicio.duracionHoras,

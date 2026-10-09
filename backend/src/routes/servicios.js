@@ -15,9 +15,19 @@ var express = require('express');
 var router = express.Router();
 var Servicio = require('../models/Servicio');
 var logger = require('../config/logger');
+var { horasMontaje } = require('../utils/montaje');
 
-// Campos que se envian al cliente (SIN precio)
-var CAMPOS_PUBLICOS = 'nombre descripcion descripcionCorta imagenes categoria tipoPrecio requisitoMinimo duracionHoras incluye notas tipoDisponibilidad capacidadDiaria activo orden';
+// Agrega categoria.montajeHoras ya calculado (las categorías antiguas
+// no tienen el campo; ver utils/montaje.js)
+function conMontaje(servicio) {
+  if (servicio && servicio.categoria && typeof servicio.categoria === 'object') {
+    servicio.categoria.montajeHoras = horasMontaje(servicio.categoria);
+  }
+  return servicio;
+}
+
+// Campos que se envian al cliente (SIN precio ni notas internas)
+var CAMPOS_PUBLICOS = 'nombre descripcion descripcionCorta imagenes categoria tipoPrecio requisitoMinimo duracionHoras incluye tipoDisponibilidad capacidadDiaria activo orden';
 
 /**
  * GET /api/servicios
@@ -38,17 +48,21 @@ router.get('/', async function (req, res, next) {
 
     // Buscar por texto
     if (req.query.buscar) {
-      var regex = new RegExp(req.query.buscar, 'i');
+      // Texto literal (sin caracteres especiales de regex): evita errores
+      // y patrones que congelan el servidor
+      var textoBuscar = String(req.query.buscar).slice(0, 100).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      var regex = new RegExp(textoBuscar, 'i');
       filtro.$or = [
         { nombre: regex },
         { descripcion: regex }
       ];
     }
 
-    var servicios = await Servicio.find(filtro)
+    var servicios = (await Servicio.find(filtro)
       .select(CAMPOS_PUBLICOS)
-      .populate('categoria', 'nombre slug icono anticipacionMinimaDias')
-      .sort({ orden: 1 });
+      .populate('categoria', 'nombre slug icono anticipacionMinimaDias montajeHoras')
+      .sort({ orden: 1 })
+      .lean()).map(conMontaje);
 
     logger.info('Servicios consultados', {
       correlationId: req.correlationId,
@@ -77,13 +91,14 @@ router.get('/:id', async function (req, res, next) {
       activo: true
     })
       .select(CAMPOS_PUBLICOS)
-      .populate('categoria', 'nombre slug icono anticipacionMinimaDias');
+      .populate('categoria', 'nombre slug icono anticipacionMinimaDias montajeHoras')
+      .lean();
 
     if (!servicio) {
       return res.status(404).json({ error: 'Servicio no encontrado' });
     }
 
-    res.json({ data: servicio });
+    res.json({ data: conMontaje(servicio) });
 
   } catch (err) {
     next(err);
