@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, Link, Navigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { Eye, EyeOff, LogIn, ShieldCheck, KeyRound, Mail, Phone, PhoneCall, HelpCircle, ArrowLeft } from 'lucide-react';
 import { showToast } from '../../utils/toast';
@@ -8,7 +8,7 @@ import './LoginPage.css';
 
 // Vistas: 'login' | 'mfa' | 'recovery' | 'recovery_method' | 'recovery_sms' | 'recovery_llamada' | 'recovery_pregunta' | 'recovery_pregunta_reset'
 export default function LoginPage() {
-  const { iniciarSesion, verificarMFA, admin } = useAuth();
+  const { iniciarSesion, verificarMFA, admin, loading: cargandoSesion } = useAuth();
   const navigate = useNavigate();
 
   const [vista, setVista] = useState('login');
@@ -29,9 +29,21 @@ export default function LoginPage() {
   const [nuevaPassword, setNuevaPassword] = useState('');
   const [confirmarPassword, setConfirmarPassword] = useState('');
 
+  // Mientras se revisa la sesión guardada, no mostrar el formulario
+  if (cargandoSesion) {
+    return (
+      <div className="admin-loading">
+        <div className="spinner"></div>
+        <p>Verificando sesión...</p>
+      </div>
+    );
+  }
+
+  // Ya hay sesión (p. ej. con "Recordarme"): ir directo al panel.
+  // <Navigate> en vez de navigate(): llamar navigate() durante el render
+  // no funciona y dejaba la pantalla en blanco
   if (admin) {
-    navigate('/admin/dashboard', { replace: true });
-    return null;
+    return <Navigate to="/admin/dashboard" replace />;
   }
 
   const handleChange = (e) => {
