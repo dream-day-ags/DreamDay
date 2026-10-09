@@ -120,6 +120,7 @@ app.use(errorHandler);
 async function iniciar() {
   try {
     await connectDB();
+    await require('./utils/migrarIndices').migrarIndicesDisponibilidad();
 
     require("./utils/autoArchivar").iniciar();
     app.listen(PORT, function () {

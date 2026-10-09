@@ -243,15 +243,15 @@ router.patch('/cotizaciones/:id', async function (req, res, next) {
             error: 'No se puede confirmar. Los siguientes servicios ya están al máximo de capacidad el ' + cotizacion.evento.fecha + ': ' + conflictos.join(', ')
           });
         }
-        // Sin conflictos: crear registros de disponibilidad
+        // Sin conflictos: un registro "ocupado" por servicio para ESTA
+        // cotización (upsert: confirmar dos veces no lo duplica)
         for (var k = 0; k < cotizacion.servicios.length; k++) {
           var servOk = cotizacion.servicios[k];
-          await Disponibilidad.create({
-            servicioId: servOk.servicioId,
-            fecha: cotizacion.evento.fecha,
-            estado: 'ocupado',
-            citaId: cotizacion._id
-          });
+          await Disponibilidad.updateOne(
+            { servicioId: servOk.servicioId, fecha: cotizacion.evento.fecha, citaId: cotizacion._id },
+            { $set: { estado: 'ocupado' } },
+            { upsert: true }
+          );
         }
         logger.info('Disponibilidad actualizada al confirmar', { cotizacionId: cotizacion._id, fecha: cotizacion.evento.fecha });
 
@@ -536,16 +536,22 @@ router.post('/disponibilidad/bloquear', async function (req, res, next) {
       return res.status(400).json({ error: 'servicioId y fecha son obligatorios.' });
     }
 
-    // Verificar si ya existe un registro para esa fecha/servicio
-    var existente = await Disponibilidad.findOne({ servicioId: servicioId, fecha: fecha });
+    if (!/^[a-f0-9]{24}$/i.test(servicioId) || !/^\d{4}-\d{2}-\d{2}$/.test(fecha)) {
+      return res.status(400).json({ error: 'Servicio o fecha inválidos.' });
+    }
 
-    // No sobrescribir una fecha ocupada por una cotización confirmada:
-    // al desbloquearla después, el día quedaría libre aunque haya evento.
-    if (existente && existente.estado === 'ocupado') {
+    // No bloquear un día con cotizaciones confirmadas de este servicio:
+    // al desbloquearlo después, el día quedaría libre aunque haya evento.
+    var hayConfirmadas = await Disponibilidad.exists({ servicioId: servicioId, fecha: fecha, estado: 'ocupado' });
+    if (hayConfirmadas) {
       return res.status(409).json({
-        error: 'Esta fecha ya está ocupada por una cotización confirmada. Cancela esa cotización antes de bloquearla.'
+        error: 'Esta fecha ya tiene cotizaciones confirmadas para este servicio. Cancélalas antes de bloquearla.'
       });
     }
+
+    // Reusar el registro sin cotización de ese día (bloqueo anterior o un
+    // registro antiguo "disponible"): solo puede haber uno por servicio y día
+    var existente = await Disponibilidad.findOne({ servicioId: servicioId, fecha: fecha, citaId: null });
 
     if (existente) {
       existente.estado = 'bloqueado_admin';

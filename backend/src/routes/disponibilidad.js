@@ -12,6 +12,19 @@ var router = express.Router();
 var Disponibilidad = require('../models/Disponibilidad');
 var Servicio = require('../models/Servicio');
 var logger = require('../config/logger');
+var { agruparPorDia, resumenDia } = require('../utils/ocupacion');
+
+// { '<servicioId>': capacidadDiaria } de los servicios indicados
+async function capacidadesDe(ids) {
+  var unicos = Array.from(new Set((ids || []).map(String))).filter(function (id) {
+    return /^[a-f0-9]{24}$/i.test(id);
+  });
+  if (unicos.length === 0) return {};
+  var servicios = await Servicio.find({ _id: { $in: unicos } }).select('capacidadDiaria').lean();
+  var mapa = {};
+  servicios.forEach(function (s) { mapa[String(s._id)] = s.capacidadDiaria || 1; });
+  return mapa;
+}
 
 /**
  * GET /api/disponibilidad?fecha=2026-03-15
@@ -29,17 +42,20 @@ router.get('/', async function (req, res, next) {
     var ocupados = await Disponibilidad.find({
       fecha: fecha,
       estado: { $ne: 'disponible' }
-    }).select('servicioId estado -_id');
+    }).select('fecha servicioId estado -_id');
 
-    // Determinar color del dia para el calendario
+    // Color del día: un servicio cuenta como lleno si está bloqueado o si
+    // sus confirmadas llegan a su capacidadDiaria (utils/ocupacion.js)
     var totalServicios = await Servicio.countDocuments({ activo: true });
-    var totalOcupados = ocupados.length;
+    var porServicio = agruparPorDia(ocupados)[fecha] || {};
+    var resumen = resumenDia(porServicio, await capacidadesDe(Object.keys(porServicio)));
+    var totalOcupados = resumen.llenos.length;
 
     var color;
-    if (totalOcupados === 0) {
+    if (resumen.afectados.length === 0) {
       color = 'verde';       // 🟢 Todo disponible
     } else if (totalOcupados < totalServicios) {
-      color = 'amarillo';    // 🟡 Algunos ocupados
+      color = 'amarillo';    // 🟡 Algunos ocupados (llenos o parciales)
     } else {
       color = 'rojo';        // 🔴 Todo ocupado
     }
@@ -86,23 +102,24 @@ router.get('/mes', async function (req, res, next) {
 
     var totalServicios = await Servicio.countDocuments({ activo: true });
 
-    // Contar ocupaciones por dia
-    var ocupadosPorDia = {};
-    ocupaciones.forEach(function (o) {
-      if (!ocupadosPorDia[o.fecha]) ocupadosPorDia[o.fecha] = 0;
-      ocupadosPorDia[o.fecha]++;
-    });
+    // Agrupar por día y servicio (varias confirmadas por servicio si su
+    // capacidadDiaria lo permite)
+    var porDia = agruparPorDia(ocupaciones);
+    var idsServicios = [];
+    ocupaciones.forEach(function (o) { idsServicios.push(String(o.servicioId)); });
+    var capacidades = await capacidadesDe(idsServicios);
 
     // Generar calendario con colores
     var calendario = [];
     for (var dia = 1; dia <= diasEnMes; dia++) {
       var fechaDia = anio + '-' + mesStr + '-' + String(dia).padStart(2, '0');
-      var numOcupados = ocupadosPorDia[fechaDia] || 0;
+      var resumen = resumenDia(porDia[fechaDia], capacidades);
+      var numLlenos = resumen.llenos.length;
 
       var color;
-      if (numOcupados === 0) {
+      if (resumen.afectados.length === 0) {
         color = 'verde';
-      } else if (numOcupados < totalServicios) {
+      } else if (numLlenos < totalServicios) {
         color = 'amarillo';
       } else {
         color = 'rojo';
@@ -112,7 +129,8 @@ router.get('/mes', async function (req, res, next) {
         fecha: fechaDia,
         dia: dia,
         color: color,
-        ocupados: numOcupados
+        ocupados: resumen.afectados.length,
+        llenos: numLlenos
       });
     }
 
@@ -209,11 +227,18 @@ router.get('/mes-carrito', async function (req, res, next) {
     // Contar servicios afectados por día (sin duplicar el mismo servicio)
     var ocupadosPorDia = {};
 
-    // Registros de Disponibilidad (confirmados/bloqueados) — peso fuerte
-    ocupaciones.forEach(function (o) {
-      var f = o.fecha;
+    // Registros de Disponibilidad — peso fuerte solo si el servicio está
+    // LLENO (bloqueado o confirmadas = capacidadDiaria). Si aún le queda
+    // capacidad, cuenta como informativo (amarillo), igual que un pendiente.
+    var porDia = agruparPorDia(ocupaciones);
+    var capacidades = await capacidadesDe(serviciosIds);
+    Object.keys(porDia).forEach(function (f) {
+      var resumen = resumenDia(porDia[f], capacidades);
       if (!ocupadosPorDia[f]) ocupadosPorDia[f] = { confirmados: new Set(), pendientes: new Set() };
-      ocupadosPorDia[f].confirmados.add(o.servicioId.toString());
+      resumen.afectados.forEach(function (sid) {
+        if (resumen.llenos.indexOf(sid) !== -1) ocupadosPorDia[f].confirmados.add(sid);
+        else ocupadosPorDia[f].pendientes.add(sid);
+      });
     });
 
     // Cotizaciones activas (pendientes/negociación) — peso informativo

@@ -88,7 +88,12 @@ var CatalogService = {
   },
 
   async bloquearFecha(servicioId, fecha, motivo, adminId) {
-    var existente = await Disponibilidad.findOne({ servicioId, fecha });
+    // Mismas reglas que POST /api/admin/disponibilidad/bloquear
+    var hayConfirmadas = await Disponibilidad.exists({ servicioId, fecha, estado: 'ocupado' });
+    if (hayConfirmadas) {
+      throw new Error('Esta fecha ya tiene cotizaciones confirmadas para este servicio.');
+    }
+    var existente = await Disponibilidad.findOne({ servicioId, fecha, citaId: null });
     if (existente) {
       existente.estado = 'bloqueado_admin';
       existente.motivoBloqueo = motivo || 'Bloqueado por admin';

@@ -45,8 +45,13 @@ var disponibilidadSchema = new mongoose.Schema({
   }
 });
 
-// Indice compuesto: buscar rapido por servicio + fecha
-disponibilidadSchema.index({ servicioId: 1, fecha: 1 }, { unique: true });
+// Único por servicio + fecha + cotización (citaId):
+// - cada cotización confirmada ocupa el servicio UNA vez ese día, así un
+//   servicio con capacidadDiaria > 1 puede tener varias confirmadas
+// - un bloqueo del admin tiene citaId null → máximo un bloqueo por día
+// (Antes era único por servicio + fecha: ver utils/migrarIndices.js)
+// También sirve para buscar rápido por servicio + fecha.
+disponibilidadSchema.index({ servicioId: 1, fecha: 1, citaId: 1 }, { unique: true });
 // Buscar por fecha (para ver todo lo de un dia)
 disponibilidadSchema.index({ fecha: 1 });
 
