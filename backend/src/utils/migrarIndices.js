@@ -30,11 +30,19 @@ async function migrarIndicesDisponibilidad() {
 
     // Crear los índices definidos en el modelo (el nuevo único)
     await Disponibilidad.createIndexes();
+
+    // También en consola: en producción Winston solo escribe a archivos,
+    // y así el resultado se ve en los logs de Render
+    var finales = (await Disponibilidad.collection.indexes()).map(function (i) { return i.name; });
+    console.log('[migración] Disponibilidad: ' +
+      (anterior ? 'índice anterior eliminado. ' : 'índice anterior ya no existía. ') +
+      'Índices: ' + finales.join(', '));
   } catch (err) {
     // No detener el servidor: solo registrar el problema
     logger.error('Migración de índices de Disponibilidad falló', {
       error: { message: err.message }
     });
+    console.error('[migración] Disponibilidad FALLÓ: ' + err.message);
   }
 }
 
