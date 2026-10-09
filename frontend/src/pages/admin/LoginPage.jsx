@@ -16,6 +16,7 @@ export default function LoginPage() {
   const [mfaData, setMfaData] = useState({ usuarioId: '', codigo: '' });
   const [recoveryEmail, setRecoveryEmail] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [recordar, setRecordar] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
@@ -48,7 +49,7 @@ export default function LoginPage() {
     }
     setLoading(true);
     try {
-      const data = await iniciarSesion(form.email, form.password);
+      const data = await iniciarSesion(form.email, form.password, recordar);
       if (data.mfaRequerido) {
         setMfaData({ usuarioId: data.usuarioId, codigo: '' });
         setVista('mfa');
@@ -71,7 +72,7 @@ export default function LoginPage() {
     if (!mfaData.codigo.trim()) { setError('Ingresa el código'); return; }
     setLoading(true);
     try {
-      await verificarMFA(mfaData.usuarioId, mfaData.codigo);
+      await verificarMFA(mfaData.usuarioId, mfaData.codigo, recordar);
       showToast('¡Bienvenido!', 'success');
       navigate('/admin/dashboard', { replace: true });
     } catch (err) {
@@ -257,10 +258,17 @@ export default function LoginPage() {
                 </button>
               </div>
             </div>
-            <button type="button" className="login-forgot"
-              onClick={irARecoveryMethod}>
-              ¿Olvidaste tu contraseña?
-            </button>
+            <div className="login-opciones">
+              <label className="login-recordar">
+                <input type="checkbox" checked={recordar} disabled={loading}
+                  onChange={(e) => setRecordar(e.target.checked)} />
+                <span>Recordarme 30 días</span>
+              </label>
+              <button type="button" className="login-forgot"
+                onClick={irARecoveryMethod}>
+                ¿Olvidaste tu contraseña?
+              </button>
+            </div>
             <button type="submit" className="login-submit" disabled={loading}>
               {loading ? <span className="login-spinner"></span>
                 : <><LogIn size={18} /><span>Ingresar</span></>}

@@ -209,6 +209,30 @@
   text-decoration: underline;
 }
 
+/* ===== RECORDARME ===== */
+.login-opciones {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.login-recordar {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--cafe-claro);
+  font-family: 'Montserrat', sans-serif;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.login-recordar input {
+  accent-color: var(--cafe-pastel);
+  cursor: pointer;
+}
+
 /* ===== RECOVERY METHOD SELECTOR ===== */
 .recovery-methods {
   display: flex;

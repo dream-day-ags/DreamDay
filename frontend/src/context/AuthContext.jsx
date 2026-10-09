@@ -1,5 +1,6 @@
-import { createContext, useContext, useState, useEffect, useRef } from 'react';
+import { createContext, useContext, useState, useEffect } from 'react';
 import api from '../services/api';
+import { leerTokens, guardarTokens, borrarTokens, CLAVE_REFRESH } from '../services/tokenStorage';
 import frontendLogger from '../utils/frontendLogger';
 
 const AuthContext = createContext(null);
@@ -7,118 +8,83 @@ const AuthContext = createContext(null);
 export function AuthProvider({ children }) {
   const [admin, setAdmin] = useState(null);
   const [loading, setLoading] = useState(true);
-  const refreshTimerRef = useRef(null);
 
-  // Al montar: restaurar sesión si hay token guardado
+  // Al montar: restaurar sesión si hay tokens guardados.
+  // Si el access token expiró, el interceptor de api.js lo renueva solo.
   useEffect(() => {
-    const accessToken = localStorage.getItem('dreamday_token');
-    const refreshToken = localStorage.getItem('dreamday_refresh');
-    if (accessToken && refreshToken) {
-      verificarToken();
+    if (leerTokens().refresh) {
+      cargarUsuario();
     } else {
       setLoading(false);
     }
-    return () => {
-      if (refreshTimerRef.current) clearTimeout(refreshTimerRef.current);
+
+    // Sincronizar pestañas: logout en otra pestaña → salir aquí;
+    // login en otra pestaña → entrar aquí también
+    const alCambiarStorage = (e) => {
+      if (e.key !== CLAVE_REFRESH && e.key !== null) return;
+      if (!e.newValue) {
+        setAdmin(null);
+      } else if (!e.oldValue) {
+        cargarUsuario();
+      }
     };
+    window.addEventListener('storage', alCambiarStorage);
+    return () => window.removeEventListener('storage', alCambiarStorage);
   }, []);
 
-  // Verificar token actual
-  const verificarToken = async () => {
+  const cargarUsuario = async () => {
     try {
       const res = await api.get('/auth/me');
-      const usuario = res.data.data;
-      setAdmin(usuario);
-      programarRefresh();
+      setAdmin(res.data.data);
       frontendLogger.info('Sesión restaurada');
-    } catch (err) {
-      // Token expirado — intentar renovar
-      try {
-        await renovarToken();
-      } catch {
-        cerrarSesion();
-      }
+    } catch {
+      // Si la sesión terminó, api.js ya borró los tokens
+      setAdmin(null);
     } finally {
       setLoading(false);
     }
   };
 
-  // Renovar access token usando refresh token
-  const renovarToken = async () => {
-    const refreshToken = localStorage.getItem('dreamday_refresh');
-    if (!refreshToken) throw new Error('Sin refresh token');
-
-    const res = await api.post('/auth/refresh', { refreshToken });
-    const { accessToken, refreshToken: nuevoRefresh } = res.data.data;
-
-    localStorage.setItem('dreamday_token', accessToken);
-    localStorage.setItem('dreamday_refresh', nuevoRefresh);
-    api.defaults.headers.common['Authorization'] = 'Bearer ' + accessToken;
-
-    // Obtener datos del usuario
-    const meRes = await api.get('/auth/me');
-    setAdmin(meRes.data.data);
-    programarRefresh();
+  const guardarSesion = (data) => {
+    guardarTokens(data.accessToken, data.refreshToken);
+    setAdmin(data.usuario);
   };
 
-  // Programar renovación automática 1 minuto antes de que expire (14 min)
-  const programarRefresh = () => {
-    if (refreshTimerRef.current) clearTimeout(refreshTimerRef.current);
-    refreshTimerRef.current = setTimeout(async () => {
-      try { await renovarToken(); }
-      catch { cerrarSesion(); }
-    }, 14 * 60 * 1000);
-  };
-
-  // Login — paso 1
-  const iniciarSesion = async (email, password) => {
-    const res = await api.post('/auth/login', { email, password });
+  // Login — paso 1. "recordar" = sesión de 30 días en vez de 7
+  const iniciarSesion = async (email, password, recordar = false) => {
+    const res = await api.post('/auth/login', { email, password, recordar });
     const data = res.data.data;
 
     // Si requiere MFA: retornar info para que LoginPage muestre el paso 2
     if (data.mfaRequerido) return data;
 
-    // Login completo
-    localStorage.setItem('dreamday_token', data.accessToken);
-    localStorage.setItem('dreamday_refresh', data.refreshToken);
-    api.defaults.headers.common['Authorization'] = 'Bearer ' + data.accessToken;
-    setAdmin(data.usuario);
-    programarRefresh();
+    guardarSesion(data);
     frontendLogger.info('Login exitoso');
     return data;
   };
 
   // Login — paso 2 (verificar OTP)
-  const verificarMFA = async (usuarioId, codigo) => {
-    const res = await api.post('/auth/mfa/verificar', { usuarioId, codigo });
+  const verificarMFA = async (usuarioId, codigo, recordar = false) => {
+    const res = await api.post('/auth/mfa/verificar', { usuarioId, codigo, recordar });
     const data = res.data.data;
-    localStorage.setItem('dreamday_token', data.accessToken);
-    localStorage.setItem('dreamday_refresh', data.refreshToken);
-    api.defaults.headers.common['Authorization'] = 'Bearer ' + data.accessToken;
-    setAdmin(data.usuario);
-    programarRefresh();
+    guardarSesion(data);
     return data;
   };
 
   // Cerrar sesión
   const cerrarSesion = async () => {
     try {
-      const token = localStorage.getItem('dreamday_token');
-      if (token) {
-        api.defaults.headers.common['Authorization'] = 'Bearer ' + token;
-        await api.post('/auth/logout');
-      }
-    } catch (_) {}
-    localStorage.removeItem('dreamday_token');
-    localStorage.removeItem('dreamday_refresh');
-    delete api.defaults.headers.common['Authorization'];
+      if (leerTokens().access) await api.post('/auth/logout');
+    } catch {
+      // Aunque falle el logout en el servidor, se borra la sesión local
+    }
+    borrarTokens();
     setAdmin(null);
-    if (refreshTimerRef.current) clearTimeout(refreshTimerRef.current);
     frontendLogger.info('Sesión cerrada');
   };
 
   return (
-    <AuthContext.Provider value={{ admin, loading, iniciarSesion, verificarMFA, cerrarSesion, renovarToken }}>
+    <AuthContext.Provider value={{ admin, loading, iniciarSesion, verificarMFA, cerrarSesion }}>
       {children}
     </AuthContext.Provider>
   );

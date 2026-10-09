@@ -82,12 +82,16 @@ function detectarDispositivo(userAgent, cliente) {
   return 'Computadora';
 }
 
-// Duración del refresh token: web 7 días, app móvil 90 días
+// Duración del refresh token: web 7 días (30 con "Recordarme"), app móvil 90 días
 var DIAS_REFRESH_WEB = 7;
+var DIAS_REFRESH_RECORDAR = 30;
 var DIAS_REFRESH_MOVIL = 90;
 
 function diasRefreshSegunCliente(req) {
-  return req.body && req.body.cliente === 'mobile' ? DIAS_REFRESH_MOVIL : DIAS_REFRESH_WEB;
+  var body = req.body || {};
+  if (body.cliente === 'mobile') return DIAS_REFRESH_MOVIL;
+  if (body.recordar === true) return DIAS_REFRESH_RECORDAR;
+  return DIAS_REFRESH_WEB;
 }
 
 // Generar par de tokens (access + refresh)
