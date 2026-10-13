@@ -16,6 +16,7 @@ import {
   X,
   ChevronRight
 } from 'lucide-react';
+import AvisoAdminModal from '../legal/AvisoAdminModal';
 import './AdminLayout.css';
 
 export default function AdminLayout() {
@@ -112,6 +113,7 @@ export default function AdminLayout() {
 
         <main className="admin-content">
           <Outlet />
+          <AvisoAdminModal />
         </main>
       </div>
     </div>

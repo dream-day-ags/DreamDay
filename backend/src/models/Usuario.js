@@ -87,6 +87,12 @@ var usuarioSchema = new mongoose.Schema({
     default: [],
     select: false
   },
+  // Aceptación del aviso de privacidad (prueba del consentimiento)
+  privacidad: {
+    version: { type: String },
+    fecha: { type: Date },
+    ip: { type: String }
+  },
   createdAt: {
     type: Date,
     default: Date.now

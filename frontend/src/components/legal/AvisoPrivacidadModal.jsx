@@ -28,12 +28,14 @@ function AvisoPrivacidadModal() {
     setAceptado(true);
   }
 
-  // En la página del aviso no se tapa el texto que la persona quiere leer
-  var enPaginaAviso = location.pathname === '/aviso-de-privacidad';
+  // En la página del aviso no se tapa el texto que la persona quiere leer.
+  // En /admin no se muestra: los administradores aceptan el aviso en el
+  // servidor (AvisoAdminModal), así queda prueba de su consentimiento.
+  var omitir = location.pathname === '/aviso-de-privacidad' || location.pathname.startsWith('/admin');
 
   return (
     <Modal
-      abierto={!aceptado && !enPaginaAviso}
+      abierto={!aceptado && !omitir}
       onCerrar={aceptar}
       titulo="Aviso de privacidad"
       tipo="info"

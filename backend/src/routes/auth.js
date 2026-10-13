@@ -30,6 +30,7 @@ var emailService = require('../services/emailService');
 var pushService = require('../services/pushService');
 var limites = require('../middleware/limites');
 var logger = require('../config/logger');
+var { VERSION_AVISO } = require('../config/aviso');
 
 // Rate limit estricto para login
 var loginLimiter = rateLimit({
@@ -328,6 +329,34 @@ router.post('/logout', auth, async function (req, res, next) {
 });
 
 /* ── GET /api/auth/me ──────────────────────────────────────── */
+/* ── GET /api/auth/aviso ───────────────────────────────────
+   ¿El usuario ya aceptó la versión actual del aviso de privacidad?
+   La web y la app lo preguntan después del login. */
+router.get('/aviso', auth, function (req, res) {
+  var p = req.usuario.privacidad || {};
+  res.json({
+    data: {
+      version: VERSION_AVISO,
+      aceptadoVersion: p.version || null,
+      aceptadoFecha: p.fecha || null,
+      pendiente: p.version !== VERSION_AVISO
+    }
+  });
+});
+
+/* ── POST /api/auth/aviso/aceptar ───────────────────────────
+   Guarda quién aceptó, cuándo, qué versión y desde qué IP. */
+router.post('/aviso/aceptar', auth, async function (req, res, next) {
+  try {
+    var privacidad = { version: VERSION_AVISO, fecha: new Date(), ip: req.ip };
+    await Usuario.updateOne({ _id: req.usuario._id }, { privacidad: privacidad });
+    logger.info('Aviso de privacidad aceptado', {
+      context: { usuarioId: req.usuario._id, version: VERSION_AVISO }
+    });
+    res.json({ data: { version: VERSION_AVISO, pendiente: false } });
+  } catch (err) { next(err); }
+});
+
 router.get('/me', auth, function (req, res) {
   res.json({
     data: {

@@ -105,6 +105,10 @@ var cotizacionSchema = new mongoose.Schema({
   privacidadAceptada: {
     type: Date
   },
+  // Versión del aviso que aceptó (config/aviso.js)
+  privacidadVersion: {
+    type: String
+  },
   createdAt: {
     type: Date,
     default: Date.now

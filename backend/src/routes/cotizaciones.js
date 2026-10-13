@@ -12,6 +12,7 @@ var Servicio = require('../models/Servicio');
 var { generarCodigoReferencia } = require('../utils/generarCodigo');
 var emailService = require('../services/emailService');
 var pushService = require('../services/pushService');
+var { VERSION_AVISO } = require('../config/aviso');
 var limites = require('../middleware/limites');
 var crypto = require('crypto');
 var logger = require('../config/logger');
@@ -140,6 +141,7 @@ router.post('/', limites.crearCotizacion, async function (req, res, next) {
       servicios: serviciosCotizados,
       estado: 'pendiente',
       privacidadAceptada: new Date(),
+      privacidadVersion: VERSION_AVISO,
       creadoPorIP: req.ip
     });
 
