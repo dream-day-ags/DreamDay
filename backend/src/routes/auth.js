@@ -142,12 +142,16 @@ async function generarTokens(usuario, req, diasRefresh) {
    queda guardado (versión, fecha, IP). */
 var EMAIL_VALIDO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+// Devuelve false si el correo no se pudo enviar (ej. el proveedor lo rechazó)
 async function enviarCodigoVerificacion(usuario) {
   await MfaCode.deleteMany({ usuarioId: usuario._id, tipo: 'verificar_email' });
   var otp = generarOTP();
   await MfaCode.create({ usuarioId: usuario._id, codigo: otp, tipo: 'verificar_email' });
-  await emailService.enviarVerificacionCorreo(usuario.email, otp, usuario.nombre);
+  var resultado = await emailService.enviarVerificacionCorreo(usuario.email, otp, usuario.nombre);
+  return !!(resultado && resultado.enviado);
 }
+
+var NO_SE_ENVIO = 'No pudimos enviar el código a ese correo. Revisa que esté bien escrito o usa otro correo.';
 
 /* ── POST /api/auth/registro ─────────────────────────────── */
 router.post('/registro', limites.registro, async function (req, res, next) {
@@ -203,7 +207,11 @@ router.post('/registro', limites.registro, async function (req, res, next) {
       });
     }
 
-    await enviarCodigoVerificacion(usuario);
+    if (!(await enviarCodigoVerificacion(usuario))) {
+      // La cuenta queda sin verificar; se puede registrar otra vez cuando se arregle
+      logger.warn('Registro: no se pudo enviar el código', { context: { usuarioId: usuario._id } });
+      return res.status(502).json({ error: NO_SE_ENVIO });
+    }
     logger.info('Cuenta registrada (pendiente de verificar)', { context: { usuarioId: usuario._id } });
 
     res.status(201).json({
@@ -308,9 +316,9 @@ router.post('/login', loginLimiter, async function (req, res, next) {
 
     // Cuenta de cliente sin verificar: mandar código y pedir verificación
     if (usuario.emailVerificado === false) {
-      await enviarCodigoVerificacion(usuario);
+      var enviado = await enviarCodigoVerificacion(usuario);
       return res.status(403).json({
-        error: 'Primero verifica tu correo. Te enviamos un código nuevo.',
+        error: enviado ? 'Primero verifica tu correo. Te enviamos un código nuevo.' : NO_SE_ENVIO,
         verificacionPendiente: true,
         email: usuario.email
       });

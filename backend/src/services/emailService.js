@@ -42,14 +42,16 @@ async function enviarEmail(para, asunto, html) {
       if (response.ok) {
         logger.info('Email enviado correctamente via Resend', { context: { para, asunto, id: data.id } });
         return { enviado: true, simulado: false, id: data.id };
-      } else {
-        logger.error('Resend error: ' + JSON.stringify(data));
-        console.log('\n⚠️  Resend error: ' + JSON.stringify(data));
       }
+      logger.error('Resend error: ' + JSON.stringify(data));
+      console.log('\n⚠️  Resend error: ' + JSON.stringify(data));
     } catch (err) {
       logger.error('Error enviando email: ' + err.message);
       console.log('\n⚠️  Error enviando email: ' + err.message);
     }
+    // Con Resend configurado, un fallo es un fallo real: avisar a quien llama
+    // (antes se "simulaba" y el usuario esperaba un código que nunca llegaba)
+    return { enviado: false, simulado: false };
   }
 
   // Fallback: simulado en consola
