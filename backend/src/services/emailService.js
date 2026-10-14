@@ -62,6 +62,13 @@ async function enviarEmail(para, asunto, html) {
   return { enviado: true, simulado: true };
 }
 
+// El nombre lo escribe el usuario: escaparlo para que no meta HTML en el correo
+function escaparHTML(texto) {
+  return String(texto).replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+
 // ── Plantilla HTML base ──────────────────────────────────────
 function plantillaHTML(titulo, contenido) {
   return '<!DOCTYPE html><html><head><meta charset="utf-8"></head><body style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;padding:20px;background:#FDF9F5;">' +
@@ -156,6 +163,19 @@ var emailService = {
       '</div>'
     );
     return await enviarEmail(email, 'Cotización recibida: ' + codigoReferencia + ' — Dream Day', html);
+  },
+
+  enviarVerificacionCorreo: async function (email, codigo, nombre) {
+    var html = plantillaHTML('Activa tu cuenta',
+      '<p style="color:#555;line-height:1.6;">Hola' + (nombre ? ' <strong>' + escaparHTML(nombre) + '</strong>' : '') + ', gracias por registrarte.</p>' +
+      '<p style="color:#555;line-height:1.6;">Escribe este código en la app para activar tu cuenta:</p>' +
+      '<div style="text-align:center;margin:25px 0;">' +
+      '<span style="display:inline-block;background:#F5EDE6;color:#5B3A29;font-size:2rem;font-weight:bold;letter-spacing:8px;padding:15px 30px;border-radius:12px;border:2px solid #E8D5C4;">' + codigo + '</span>' +
+      '</div>' +
+      '<p style="color:#555;font-size:0.85rem;">Este código expira en <strong>10 minutos</strong>.</p>' +
+      '<p style="color:#999;font-size:0.8rem;">Si no creaste una cuenta, ignora este mensaje.</p>'
+    );
+    return await enviarEmail(email, 'Activa tu cuenta — Dream Day', html);
   },
 
   enviarCodigoAccesoCliente: async function (email, codigo) {

@@ -97,6 +97,9 @@ app.use('/api/cotizaciones', require('./routes/cotizaciones'));
 // --- Rutas auth ---
 app.use('/api/auth', require('./routes/auth'));
 
+// --- Cliente registrado (app móvil) ---
+app.use('/api/cliente', require('./routes/cliente'));
+
 // --- Rutas admin (protegidas) ---
 // ORDEN IMPORTANTE: routers específicos ANTES del admin general
 app.use('/api/admin/categorias', require('./routes/categoriasAdmin'));

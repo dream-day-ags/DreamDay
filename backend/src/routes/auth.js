@@ -133,6 +133,140 @@ async function generarTokens(usuario, req, diasRefresh) {
   return { accessToken, refreshToken: refreshTokenStr, sesionId: sesion._id };
 }
 
+/* ── REGISTRO DE CLIENTES (app móvil) ─────────────────────
+   La cuenta nace con rol "user" (cliente) y SIN verificar.
+   Las cotizaciones se ligan por correo, así que primero hay que
+   demostrar que el correo es suyo con un código de 6 dígitos;
+   si no, cualquiera vería las cotizaciones de otra persona.
+   El consentimiento del aviso de privacidad es obligatorio y
+   queda guardado (versión, fecha, IP). */
+var EMAIL_VALIDO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+async function enviarCodigoVerificacion(usuario) {
+  await MfaCode.deleteMany({ usuarioId: usuario._id, tipo: 'verificar_email' });
+  var otp = generarOTP();
+  await MfaCode.create({ usuarioId: usuario._id, codigo: otp, tipo: 'verificar_email' });
+  await emailService.enviarVerificacionCorreo(usuario.email, otp, usuario.nombre);
+}
+
+/* ── POST /api/auth/registro ─────────────────────────────── */
+router.post('/registro', limites.registro, async function (req, res, next) {
+  try {
+    var { nombre, email, password, telefono, aceptaPrivacidad } = req.body;
+    if (!sonTextos(nombre, email, password)) {
+      return res.status(400).json({ error: 'Nombre, correo y contraseña son obligatorios.' });
+    }
+    nombre = nombre.trim();
+    email = email.toLowerCase().trim();
+    telefono = typeof telefono === 'string' ? telefono.replace(/\D/g, '') : '';
+
+    if (nombre.length < 3) {
+      return res.status(400).json({ error: 'El nombre debe tener al menos 3 caracteres.' });
+    }
+    if (!EMAIL_VALIDO.test(email)) {
+      return res.status(400).json({ error: 'Correo electrónico inválido.' });
+    }
+    if (password.length < 8) {
+      return res.status(400).json({ error: 'La contraseña debe tener al menos 8 caracteres.' });
+    }
+    if (telefono && telefono.length !== 10) {
+      return res.status(400).json({ error: 'El teléfono debe tener 10 dígitos.' });
+    }
+    if (aceptaPrivacidad !== true) {
+      return res.status(400).json({ error: 'Debes aceptar el aviso de privacidad.' });
+    }
+
+    var privacidad = { version: VERSION_AVISO, fecha: new Date(), ip: req.ip };
+    var usuario = await Usuario.findOne({ email: email });
+
+    if (usuario && usuario.emailVerificado !== false) {
+      return res.status(409).json({ error: 'Ya existe una cuenta con ese correo. Inicia sesión.' });
+    }
+
+    if (usuario) {
+      // Registro anterior sin verificar: nadie demostró ser dueño del
+      // correo, así que se reemplazan los datos (evita "apartar" correos ajenos)
+      usuario.nombre = nombre;
+      usuario.password = password;
+      usuario.telefono = telefono;
+      usuario.privacidad = privacidad;
+      await usuario.save();
+    } else {
+      usuario = await Usuario.create({
+        nombre: nombre,
+        email: email,
+        password: password,
+        telefono: telefono,
+        rol: 'user',
+        emailVerificado: false,
+        privacidad: privacidad
+      });
+    }
+
+    await enviarCodigoVerificacion(usuario);
+    logger.info('Cuenta registrada (pendiente de verificar)', { context: { usuarioId: usuario._id } });
+
+    res.status(201).json({
+      data: { mensaje: 'Te enviamos un código a tu correo para activar tu cuenta.', email: usuario.email }
+    });
+  } catch (err) {
+    // Dos registros al mismo tiempo con el mismo correo (índice único)
+    if (err && err.code === 11000) {
+      return res.status(409).json({ error: 'Ya existe una cuenta con ese correo. Inicia sesión.' });
+    }
+    next(err);
+  }
+});
+
+/* ── POST /api/auth/registro/verificar ───────────────────── */
+router.post('/registro/verificar', limites.verificarCodigo, async function (req, res, next) {
+  try {
+    var { email, codigo } = req.body;
+    if (!sonTextos(email, codigo)) {
+      return res.status(400).json({ error: 'Correo y código son obligatorios.' });
+    }
+    var incorrecto = { error: 'Código incorrecto o expirado.' };
+
+    var usuario = await Usuario.findOne({ email: email.toLowerCase().trim(), emailVerificado: false });
+    if (!usuario) return res.status(400).json(incorrecto);
+
+    var doc = await MfaCode.findOne({ usuarioId: usuario._id, tipo: 'verificar_email', usado: false });
+    if (!doc) return res.status(400).json(incorrecto);
+
+    // Máximo 3 intentos por código
+    doc.intentos = (doc.intentos || 0) + 1;
+    if (doc.intentos > 3) {
+      await MfaCode.deleteOne({ _id: doc._id });
+      return res.status(429).json({ error: 'Demasiados intentos. Pide un código nuevo.' });
+    }
+    if (doc.codigo !== codigo.trim()) {
+      await doc.save();
+      return res.status(400).json(incorrecto);
+    }
+
+    await MfaCode.deleteOne({ _id: doc._id });
+    usuario.emailVerificado = true;
+    await usuario.save();
+
+    logger.info('Correo verificado', { context: { usuarioId: usuario._id } });
+    res.json({ data: { mensaje: 'Tu cuenta está activa. Ya puedes iniciar sesión.' } });
+  } catch (err) { next(err); }
+});
+
+/* ── POST /api/auth/registro/reenviar ────────────────────── */
+router.post('/registro/reenviar', limites.solicitarCodigo, async function (req, res, next) {
+  try {
+    var { email } = req.body;
+    // Misma respuesta exista o no la cuenta (no revelar correos registrados)
+    var respuesta = { data: { mensaje: 'Si hay una cuenta pendiente con ese correo, te enviamos un código nuevo.' } };
+    if (!sonTextos(email)) return res.json(respuesta);
+
+    var usuario = await Usuario.findOne({ email: email.toLowerCase().trim(), emailVerificado: false });
+    if (usuario) await enviarCodigoVerificacion(usuario);
+    res.json(respuesta);
+  } catch (err) { next(err); }
+});
+
 /* ── POST /api/auth/login ──────────────────────────────────── */
 router.post('/login', loginLimiter, async function (req, res, next) {
   try {
@@ -171,6 +305,16 @@ router.post('/login', loginLimiter, async function (req, res, next) {
     usuario.intentosFallidos = 0;
     usuario.bloqueadoHasta = null;
     await usuario.save();
+
+    // Cuenta de cliente sin verificar: mandar código y pedir verificación
+    if (usuario.emailVerificado === false) {
+      await enviarCodigoVerificacion(usuario);
+      return res.status(403).json({
+        error: 'Primero verifica tu correo. Te enviamos un código nuevo.',
+        verificacionPendiente: true,
+        email: usuario.email
+      });
+    }
 
     // Si tiene MFA activo → enviar OTP y esperar verificación
     if (usuario.mfaActivo) {

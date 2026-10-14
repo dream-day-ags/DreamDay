@@ -33,6 +33,8 @@ var rolesAdmin = requireRol('superadmin', 'admin');
 router.use('/cotizaciones', rolesCotizaciones);
 router.use('/disponibilidad', rolesAdmin);
 router.use('/servicios', rolesAdmin);
+// Estadísticas del negocio: no para el rol "user" (cuentas creadas por registro)
+router.use('/dashboard', rolesCotizaciones);
 
 /* ============================================
    DASHBOARD

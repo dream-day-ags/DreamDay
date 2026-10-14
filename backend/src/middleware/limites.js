@@ -26,5 +26,7 @@ module.exports = {
   // Pedir código para consultar cotizaciones por email
   solicitarCodigo: limite(15, 5, 'Demasiadas solicitudes de código. Espera 15 minutos.'),
   // Verificar códigos de 6 dígitos (cliente y MFA)
-  verificarCodigo: limite(15, 10, 'Demasiados intentos. Espera 15 minutos.')
+  verificarCodigo: limite(15, 10, 'Demasiados intentos. Espera 15 minutos.'),
+  // Crear cuentas desde la app (registro público)
+  registro: limite(60, 5, 'Demasiadas cuentas creadas. Intenta de nuevo en una hora.')
 };

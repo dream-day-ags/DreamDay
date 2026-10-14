@@ -20,7 +20,7 @@ var mfaCodeSchema = new mongoose.Schema({
   },
   tipo: {
     type: String,
-    enum: ['login', 'cambio_password', 'activar_mfa'],
+    enum: ['login', 'cambio_password', 'activar_mfa', 'verificar_email'],
     default: 'login'
   },
   usado: {

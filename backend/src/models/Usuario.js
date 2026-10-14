@@ -37,6 +37,11 @@ var usuarioSchema = new mongoose.Schema({
     type: Boolean,
     default: true
   },
+  // Solo las cuentas creadas por registro empiezan en false.
+  // Las cuentas antiguas no tienen el campo y cuentan como verificadas.
+  emailVerificado: {
+    type: Boolean
+  },
   // MFA
   mfaActivo: {
     type: Boolean,
