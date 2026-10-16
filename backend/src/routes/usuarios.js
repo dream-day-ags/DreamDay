@@ -5,6 +5,7 @@
    GET  /api/admin/usuarios      — Listar (superadmin)
    POST /api/admin/usuarios      — Crear  (superadmin)
    PATCH /api/admin/usuarios/:id — Editar (superadmin)
+   DELETE /api/admin/usuarios/:id — Eliminar (superadmin)
    ============================================ */
 
 var express = require('express');
@@ -108,6 +109,46 @@ router.patch('/:id', requireRol('superadmin'), async function (req, res, next) {
       context: { usuarioId: usuario._id, activo: usuario.activo, rol: usuario.rol, por: req.usuario._id }
     });
     res.json({ data: usuario });
+  } catch (err) { next(err); }
+});
+
+/* ── DELETE /api/admin/usuarios/:id ──────────────────────────
+   Borra la cuenta y todo lo ligado a ella (sesiones, refresh tokens,
+   códigos). Sirve también para el derecho ARCO de cancelación.
+   Las cotizaciones NO se borran: son del negocio y se ligan por correo. */
+var MfaCode = require('../models/MfaCode');
+var PasswordReset = require('../models/PasswordReset');
+
+router.delete('/:id', requireRol('superadmin'), async function (req, res, next) {
+  try {
+    if (!/^[a-f0-9]{24}$/.test(req.params.id)) {
+      return res.status(400).json({ error: 'Usuario inválido.' });
+    }
+    var usuario = await Usuario.findById(req.params.id);
+    if (!usuario) return res.status(404).json({ error: 'Usuario no encontrado.' });
+
+    if (String(usuario._id) === String(req.usuario._id)) {
+      return res.status(400).json({ error: 'No puedes eliminar tu propia cuenta.' });
+    }
+
+    // Siempre debe quedar al menos un superadmin activo
+    if (usuario.rol === 'superadmin' && usuario.activo) {
+      var otros = await Usuario.countDocuments({ rol: 'superadmin', activo: true, _id: { $ne: usuario._id } });
+      if (otros === 0) {
+        return res.status(400).json({ error: 'Debe quedar al menos un superadmin activo.' });
+      }
+    }
+
+    await Session.deleteMany({ usuarioId: usuario._id });
+    await RefreshToken.deleteMany({ usuarioId: usuario._id });
+    await MfaCode.deleteMany({ usuarioId: usuario._id });
+    await PasswordReset.deleteMany({ usuarioId: usuario._id });
+    await Usuario.deleteOne({ _id: usuario._id });
+
+    logger.info('Usuario eliminado', {
+      context: { usuarioId: usuario._id, rol: usuario.rol, por: req.usuario._id }
+    });
+    res.json({ data: { mensaje: 'Usuario eliminado.' } });
   } catch (err) { next(err); }
 });
 
