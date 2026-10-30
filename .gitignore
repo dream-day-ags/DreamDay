@@ -4,3 +4,7 @@ backend/logs/
 .DS_Store
 backend/google-credentials.json
 backend/google-credentials.json
+
+# Credenciales y respaldos: nunca se suben a GitHub
+Requeriments/accesoAdmin.txt
+backend/respaldos/
