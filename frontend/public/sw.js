@@ -2,7 +2,7 @@
    - Guarda el "shell" de la app para abrir sin conexión.
    - API: primero red, si no hay, usa la última copia guardada (offline).
    - Imágenes y archivos: primero caché, si no, red. */
-const CACHE = 'dreamday-v1';
+const CACHE = 'dreamday-v2';
 const SHELL = [
   '/', '/index.html', '/manifest.webmanifest',
   '/logo.png', '/favicon.png',
@@ -51,7 +51,10 @@ self.addEventListener('fetch', function (e) {
     caches.match(req).then(function (cached) {
       if (cached) return cached;
       return fetch(req).then(function (res) {
-        if (res && res.status === 200 && (url.origin === location.origin || url.hostname.indexOf('cloudinary') !== -1)) {
+        // Las fotos de Cloudinary llegan como respuesta "opaca" (status 0): también se guardan
+        var esFoto = url.hostname.indexOf('cloudinary') !== -1 && res && (res.status === 200 || res.type === 'opaque');
+        var esPropio = res && res.status === 200 && url.origin === location.origin;
+        if (esFoto || esPropio) {
           const copy = res.clone();
           caches.open(CACHE).then(function (c) { c.put(req, copy); });
         }

@@ -57,6 +57,7 @@ function HomePage() {
 
       var data = await categoriasService.obtenerTodas();
       setCategorias(data);
+      prepararOffline(data);
 
       // Seleccionar la primera categoria por defecto
       if (data.length > 0) {
@@ -70,6 +71,30 @@ function HomePage() {
     } finally {
       setCargandoCategorias(false);
     }
+  }
+
+  // PWA: con internet, descarga en segundo plano todo el catálogo (y una vez al día
+  // las fotos) para que el service worker lo guarde y funcione sin conexión.
+  function prepararOffline(cats) {
+    if (!navigator.onLine || !('serviceWorker' in navigator)) return;
+    setTimeout(async function () {
+      var fotos = [];
+      for (var i = 0; i < cats.length; i++) {
+        try {
+          var lista = await serviciosService.obtenerTodos(cats[i]._id);
+          (lista || []).forEach(function (s) {
+            var img = s.imagenes && (s.imagenes.find(function (x) { return x.esPrincipal; }) || s.imagenes[0]);
+            if (img && img.url) fotos.push(img.url);
+          });
+        } catch (e) { /* sin conexión: se intenta la próxima vez */ }
+      }
+      try {
+        var hoy = new Date().toISOString().slice(0, 10);
+        if (localStorage.getItem('dd_fotos_offline') === hoy) return;
+        fotos.forEach(function (u) { var im = new Image(); im.src = u; });
+        localStorage.setItem('dd_fotos_offline', hoy);
+      } catch (e) { /* localStorage no disponible */ }
+    }, 2500);
   }
 
   // Funcion para cargar servicios de una categoria
