@@ -408,6 +408,31 @@
   font-family: var(--font-heading);
 }
 
+/* Botón de notificaciones (PWA) */
+.btn-notificaciones {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.7rem 1.4rem;
+  margin: 0 auto 0.5rem;
+  border: 2px solid var(--cafe-claro);
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--cafe-claro);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-notificaciones:hover {
+  background: var(--cafe-muy-claro);
+}
+
+.exito-notif-ok {
+  font-size: 0.9rem;
+  color: var(--exito);
+  margin-bottom: 0.5rem;
+}
+
 .exito-actions {
   display: flex;
   flex-direction: column;

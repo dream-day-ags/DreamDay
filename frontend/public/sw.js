@@ -2,7 +2,7 @@
    - Guarda el "shell" de la app para abrir sin conexión.
    - API: primero red, si no hay, usa la última copia guardada (offline).
    - Imágenes y archivos: primero caché, si no, red. */
-const CACHE = 'dreamday-v2';
+const CACHE = 'dreamday-v3';
 const SHELL = [
   '/', '/index.html', '/manifest.webmanifest',
   '/logo.png', '/favicon.png',
@@ -60,6 +60,20 @@ self.addEventListener('fetch', function (e) {
         }
         return res;
       }).catch(function () { return caches.match('/index.html'); });
+    })
+  );
+});
+
+// Al tocar una notificación: abre (o enfoca) la app en la página indicada
+self.addEventListener('notificationclick', function (e) {
+  e.notification.close();
+  var destino = (e.notification.data && e.notification.data.url) || '/';
+  e.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (lista) {
+      for (var i = 0; i < lista.length; i++) {
+        if ('focus' in lista[i]) { lista[i].navigate(destino); return lista[i].focus(); }
+      }
+      return self.clients.openWindow(destino);
     })
   );
 });

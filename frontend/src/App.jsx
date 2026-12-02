@@ -1,4 +1,6 @@
+import { useEffect } from 'react';
 import { Routes, Route } from 'react-router-dom';
+import { revisarMisCotizaciones } from './utils/notificaciones';
 import { AuthProvider } from './context/AuthContext';
 import SplashScreen from './components/layout/SplashScreen';
 import ScrollToTop from './components/layout/ScrollToTop';
@@ -26,6 +28,12 @@ import CategoriasPage from './pages/admin/CategoriasPage';
 import OrdenDelDiaPage from './pages/admin/OrdenDelDiaPage';
 
 function App() {
+  // Al abrir la app, revisa si cambió el estado de las cotizaciones del cliente
+  useEffect(function () {
+    var t = setTimeout(revisarMisCotizaciones, 4000);
+    return function () { clearTimeout(t); };
+  }, []);
+
   return (
     <AuthProvider>
       <SplashScreen />

@@ -6,11 +6,36 @@
    - Codigo de referencia (DD2603-XXXX)
    - Boton de WhatsApp para seguimiento
    - Boton para volver al inicio
+   - Boton para activar notificaciones (PWA)
    ============================================ */
 
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import {
+  soportaNotificaciones, permisoActual, pedirPermiso, notificar, recordarCotizacion
+} from '../../utils/notificaciones';
 
 function PantallaExito({ respuesta, onNueva }) {
+  var codigo = respuesta.codigoReferencia;
+  var [permiso, setPermiso] = useState(permisoActual());
+
+  function avisoEnviada() {
+    notificar('¡Cotización enviada!', 'Tu código es ' + codigo + '. Te avisaremos cuando cambie su estado.', '/mi-cotizacion');
+  }
+
+  useEffect(function () {
+    // Se guarda en el dispositivo para avisar de cambios de estado
+    recordarCotizacion(codigo, 'pendiente');
+    if (permisoActual() === 'granted') avisoEnviada();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [codigo]);
+
+  async function activarNotificaciones() {
+    var r = await pedirPermiso();
+    setPermiso(r);
+    if (r === 'granted') avisoEnviada();
+  }
+
   return (
     <div className="wizard-content">
       <div className="exito">
@@ -36,6 +61,16 @@ function PantallaExito({ respuesta, onNueva }) {
           Guarda este código para dar seguimiento a tu cotización.
           También puedes contactarnos directamente por WhatsApp.
         </p>
+
+        {/* Notificaciones (PWA) */}
+        {soportaNotificaciones() && permiso === 'default' && (
+          <button type="button" className="btn-notificaciones" onClick={activarNotificaciones}>
+            🔔 Avisarme cuando cambie el estado
+          </button>
+        )}
+        {permiso === 'granted' && (
+          <p className="exito-notif-ok">🔔 Notificaciones activadas: te avisaremos cuando cambie el estado.</p>
+        )}
 
         {/* Acciones */}
         <div className="exito-actions">

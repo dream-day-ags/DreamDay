@@ -16,6 +16,7 @@ import {
   XCircle, Download, Mail, Hash, ArrowLeft, Send, Shield
 } from 'lucide-react';
 import marca from '../config/marca';
+import { revisarCambio } from '../utils/notificaciones';
 import './ConsultarPage.css';
 
 var ESTADOS_INFO = {
@@ -47,6 +48,7 @@ function ConsultarPage() {
     try {
       var res = await api.get('/cotizaciones/consultar/' + codigoBusqueda.trim());
       setCotizacion(res.data.data);
+      revisarCambio(res.data.data);
     } catch (err) {
       setError(err.response?.data?.error || 'No se encontró la cotización');
     } finally { setCargando(false); }
@@ -73,6 +75,7 @@ function ConsultarPage() {
     try {
       var res = await api.post('/cotizaciones/verificar-acceso', { email: email.trim(), codigo: codigoVerificacion.trim() });
       setCotizaciones(res.data.data);
+      (res.data.data || []).forEach(revisarCambio);
       setModo('lista');
     } catch (err) {
       setError(err.response?.data?.error || 'Código incorrecto');
