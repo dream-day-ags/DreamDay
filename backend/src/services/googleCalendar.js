@@ -134,7 +134,7 @@ async function crearEvento(cotizacion) {
       (evento.notas ? '\n---\nNOTAS: ' + evento.notas : '');
 
     // Título del evento
-    var titulo = 'Dream Day - ' + (cliente.nombre || 'Evento') +
+    var titulo = require('../config/marca').nombre + ' - ' + (cliente.nombre || 'Evento') +
       ' (' + (evento.personas || '?') + ' pers.) - ' +
       cotizacion.codigoReferencia;
 

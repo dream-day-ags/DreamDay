@@ -12,6 +12,7 @@
 
 var crypto = require('crypto');
 var Cotizacion = require('../models/Cotizacion');
+var MARCA = require('../config/marca');
 
 // Generador seguro: el código permite consultar la cotización sin login,
 // así que no debe ser predecible
@@ -26,7 +27,7 @@ async function generarCodigoReferencia() {
   var anio = String(ahora.getFullYear()).slice(-2);  // "26"
   var mes = String(ahora.getMonth() + 1).padStart(2, '0');  // "03"
 
-  var prefijo = 'DD' + anio + mes + '-';
+  var prefijo = MARCA.codigoPrefijo + anio + mes + '-';
   var codigo;
   var existe = true;
 

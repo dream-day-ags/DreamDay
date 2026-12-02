@@ -11,6 +11,7 @@ var auth = require('../middleware/auth');
 var { upload, subirACloudinary, eliminarDeCloudinary } = require('../middleware/upload');
 var Servicio = require('../models/Servicio');
 var logger = require('../config/logger');
+var MARCA = require('../config/marca');
 
 // Todas las rutas requieren autenticacion
 router.use(auth);
@@ -44,7 +45,7 @@ router.post('/:id/imagenes', upload.array('imagenes', 5), async function (req, r
     for (var i = 0; i < req.files.length; i++) {
       var file = req.files[i];
       var resultado = await subirACloudinary(file.buffer, {
-        carpeta: 'dreamday/servicios/' + servicio._id,
+        carpeta: MARCA.cloudinaryCarpeta + '/servicios/' + servicio._id,
         nombre: servicio.nombre
       });
 

@@ -18,7 +18,7 @@ router.get('/status', auth, requireRol('superadmin', 'admin'), function (req, re
 
   res.json({
     data: {
-      sistema: 'Dream Day API',
+      sistema: require('../config/marca').nombre + ' API',
       version: '2.0.0',
       timestamp: new Date().toISOString(),
       entorno: process.env.NODE_ENV || 'development',

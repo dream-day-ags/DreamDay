@@ -22,6 +22,7 @@ var usuariosRouter  = require('./routes/usuarios');
 // Configuracion
 var connectDB = require('./config/database');
 var logger = require('./config/logger');
+var MARCA = require('./config/marca');
 
 // Middleware
 var correlationIdMiddleware = require('./middleware/correlationId');
@@ -67,7 +68,7 @@ app.use('/api/admin/usuarios', usuariosRouter);
 app.get('/api/health', function (req, res) {
   res.json({
     status: 'OK',
-    service: 'Dream Day API',
+    service: MARCA.nombre + ' API',
     timestamp: new Date().toISOString()
   });
 });
@@ -124,12 +125,13 @@ app.use(errorHandler);
 
 async function iniciar() {
   try {
+    require('./config/validarEntorno')();
     await connectDB();
     await require('./utils/migrarIndices').migrarIndicesDisponibilidad();
 
     require("./utils/autoArchivar").iniciar();
     app.listen(PORT, function () {
-      logger.info('Servidor Dream Day iniciado', {
+      logger.info('Servidor ' + MARCA.nombre + ' iniciado', {
         context: {
           port: PORT,
           env: process.env.NODE_ENV || 'development',
@@ -137,7 +139,7 @@ async function iniciar() {
         }
       });
       console.log('\n========================================');
-      console.log('  DREAM DAY API');
+      console.log('  ' + MARCA.nombre.toUpperCase() + ' API');
       console.log('  Puerto: ' + PORT);
       console.log('  URL: http://localhost:' + PORT);
       console.log('  Health: http://localhost:' + PORT + '/api/health');

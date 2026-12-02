@@ -13,6 +13,7 @@ var multer = require('multer');
 var sharp = require('sharp');
 var cloudinary = require('../config/cloudinary');
 var logger = require('../config/logger');
+var MARCA = require('../config/marca');
 
 // Almacenamiento temporal en memoria
 var storage = multer.memoryStorage();
@@ -96,7 +97,7 @@ async function comprimirImagen(buffer) {
  * Retorna { url, thumbnailUrl, publicId }
  */
 var subirACloudinary = async function (fileBuffer, opciones) {
-  var carpeta = opciones.carpeta || 'dreamday/servicios';
+  var carpeta = opciones.carpeta || (MARCA.cloudinaryCarpeta + '/servicios');
   var nombreBase = opciones.nombre || 'imagen';
 
   // ★ Comprimir con Sharp antes de subir

@@ -112,10 +112,12 @@ var extras = [
 // ============================================
 // ADMIN (usuario inicial)
 // ============================================
+// El admin inicial sale de variables de entorno, para que cada
+// cliente arranque con su propio usuario y contraseña (no una pública).
 var adminInicial = {
-  nombre: 'Admin Dream Day',
-  email: 'admin@dreamday.mx',
-  password: 'DreamDay2026!',
+  nombre: process.env.SEED_ADMIN_NOMBRE || ('Admin ' + (process.env.BRAND_NAME || 'Dream Day')),
+  email: process.env.SEED_ADMIN_EMAIL || 'admin@dreamday.mx',
+  password: process.env.SEED_ADMIN_PASSWORD || 'DreamDay2026!',
   rol: 'superadmin'
 };
 
@@ -124,6 +126,12 @@ var adminInicial = {
 // ============================================
 async function seed() {
   try {
+    // Aviso si se está sembrando con la contraseña de ejemplo
+    if (!process.env.SEED_ADMIN_PASSWORD) {
+      console.warn('\n  AVISO: usando el admin y la contraseña de ejemplo.');
+      console.warn('  Para un cliente real, define SEED_ADMIN_EMAIL y SEED_ADMIN_PASSWORD.\n');
+    }
+
     // Conectar a MongoDB
     var uri = process.env.MONGODB_URI || 'mongodb://localhost:27017/dreamday';
     await mongoose.connect(uri);
