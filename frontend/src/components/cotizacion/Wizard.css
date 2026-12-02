@@ -508,3 +508,19 @@
     padding: 0.3rem;
   }
 }
+
+/* Botón "Usar mi ubicación" (usa el GPS del dispositivo) */
+.btn-ubicacion {
+  margin-top: 8px;
+  background: var(--cafe-muy-claro);
+  color: var(--texto-oscuro);
+  border: 1px solid var(--cafe-suave);
+  border-radius: 10px;
+  padding: 10px 16px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition);
+}
+.btn-ubicacion:hover:not(:disabled) { background: var(--cafe-suave); }
+.btn-ubicacion:disabled { opacity: 0.6; cursor: wait; }

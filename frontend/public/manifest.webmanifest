@@ -1,0 +1,17 @@
+{
+  "name": "Dream Day — Todo para tu evento",
+  "short_name": "Dream Day",
+  "description": "Servicios para eventos: cotiza en línea y consulta el estado de tu solicitud.",
+  "lang": "es-MX",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#C9A68D",
+  "background_color": "#FDF9F5",
+  "icons": [
+    { "src": "/pwa-192x192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/pwa-512x512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/pwa-maskable-512x512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

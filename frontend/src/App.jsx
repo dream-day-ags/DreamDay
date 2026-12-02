@@ -1,5 +1,6 @@
 import { Routes, Route } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
+import SplashScreen from './components/layout/SplashScreen';
 import ScrollToTop from './components/layout/ScrollToTop';
 import Layout from './components/layout/Layout';
 import HomePage from './pages/HomePage';
@@ -27,6 +28,7 @@ import OrdenDelDiaPage from './pages/admin/OrdenDelDiaPage';
 function App() {
   return (
     <AuthProvider>
+      <SplashScreen />
       <ScrollToTop />
       <AvisoPrivacidadModal />
       <Routes>

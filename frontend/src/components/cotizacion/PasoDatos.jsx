@@ -10,7 +10,38 @@
    ★ Demuestra: validacion en tiempo real
    ============================================ */
 
+import { useState } from 'react';
+
 function PasoDatos({ nombre, email, telefono, ubicacion, codigoPostal, notas, aceptaPrivacidad, onUpdate }) {
+  const [ubicando, setUbicando] = useState(false);
+
+  // Usa el GPS del dispositivo (elemento físico) para llenar la dirección del evento.
+  function usarMiUbicacion() {
+    if (!navigator.geolocation) {
+      alert('Tu dispositivo no permite obtener la ubicación.');
+      return;
+    }
+    setUbicando(true);
+    navigator.geolocation.getCurrentPosition(
+      async function (pos) {
+        var lat = pos.coords.latitude, lng = pos.coords.longitude;
+        try {
+          var r = await fetch('https://nominatim.openstreetmap.org/reverse?format=json&zoom=18&addressdetails=1&lat=' + lat + '&lon=' + lng, { headers: { Accept: 'application/json' } });
+          var d = await r.json();
+          onUpdate('ubicacion', d.display_name || ('Ubicación GPS: ' + lat.toFixed(5) + ', ' + lng.toFixed(5)));
+        } catch (e) {
+          onUpdate('ubicacion', 'Ubicación GPS: ' + lat.toFixed(5) + ', ' + lng.toFixed(5));
+        }
+        setUbicando(false);
+      },
+      function () {
+        setUbicando(false);
+        alert('No se pudo obtener tu ubicación. Revisa los permisos del navegador.');
+      },
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
+  }
+
   return (
     <div>
       <h3 style={{
@@ -97,6 +128,14 @@ function PasoDatos({ nombre, email, telefono, ubicacion, codigoPostal, notas, ac
             value={ubicacion}
             onChange={function (e) { onUpdate('ubicacion', e.target.value); }}
           />
+          <button
+            type="button"
+            className="btn-ubicacion"
+            onClick={usarMiUbicacion}
+            disabled={ubicando}
+          >
+            {ubicando ? '📍 Obteniendo ubicación…' : '📍 Usar mi ubicación'}
+          </button>
           {ubicacion.length > 0 && ubicacion.length < 5 && (
             <span className="field-error">Mínimo 5 caracteres</span>
           )}
