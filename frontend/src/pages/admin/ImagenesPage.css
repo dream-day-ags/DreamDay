@@ -44,8 +44,8 @@
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  background: #FDF9F5;
-  border: 1.5px solid #E8D5C4;
+  background: var(--crema);
+  border: 1.5px solid var(--cafe-suave);
   border-radius: 10px;
   padding: 0.5rem 0.75rem;
   flex: 1;
@@ -54,7 +54,7 @@
 }
 
 .filtro-busqueda:focus-within {
-  border-color: #C9A68D;
+  border-color: var(--cafe-claro);
 }
 
 .filtro-busqueda svg {
@@ -88,15 +88,15 @@
 }
 
 .btn-limpiar:hover {
-  background: #E8D5C4;
+  background: var(--cafe-suave);
 }
 
 .filtro-categoria {
   font-family: 'Montserrat', sans-serif;
   font-size: 0.875rem;
   color: #5a3e2b;
-  background: #FDF9F5;
-  border: 1.5px solid #E8D5C4;
+  background: var(--crema);
+  border: 1.5px solid var(--cafe-suave);
   border-radius: 10px;
   padding: 0.5rem 0.75rem;
   cursor: pointer;
@@ -105,7 +105,7 @@
 }
 
 .filtro-categoria:focus {
-  border-color: #C9A68D;
+  border-color: var(--cafe-claro);
 }
 
 /* --- Grid de servicios --- */
@@ -119,7 +119,7 @@
   background: #fff;
   border-radius: 12px;
   overflow: hidden;
-  border: 1.5px solid #E8D5C4;
+  border: 1.5px solid var(--cafe-suave);
   cursor: pointer;
   transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
 }
@@ -127,14 +127,14 @@
 .servicio-card-img:hover {
   transform: translateY(-3px);
   box-shadow: 0 8px 24px rgba(90, 62, 43, 0.12);
-  border-color: #C9A68D;
+  border-color: var(--cafe-claro);
 }
 
 .card-img-preview {
   position: relative;
   width: 100%;
   aspect-ratio: 4 / 3;
-  background: #F5EDE6;
+  background: var(--cafe-muy-claro);
   overflow: hidden;
 }
 
@@ -190,7 +190,7 @@
   font-size: 0.65rem;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: #C9A68D;
+  color: var(--cafe-claro);
   font-weight: 600;
 }
 
@@ -230,8 +230,8 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  background: linear-gradient(135deg, #F5EDE6, #FDF9F5);
-  border: 1.5px solid #E8D5C4;
+  background: linear-gradient(135deg, var(--cafe-muy-claro), var(--crema));
+  border: 1.5px solid var(--cafe-suave);
   border-radius: 14px;
   padding: 1.25rem 1.5rem;
   margin-bottom: 1.5rem;
@@ -247,7 +247,7 @@
   font-size: 0.65rem;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: #C9A68D;
+  color: var(--cafe-claro);
   font-weight: 600;
 }
 
@@ -299,9 +299,9 @@
   justify-content: center;
   gap: 0.5rem;
   padding: 2rem;
-  border: 2px dashed #D4B8A5;
+  border: 2px dashed var(--cafe-pastel);
   border-radius: 14px;
-  background: #FDF9F5;
+  background: var(--crema);
   cursor: pointer;
   transition: border-color 0.2s, background 0.2s;
   color: #8b7355;
@@ -309,8 +309,8 @@
 }
 
 .upload-area:hover {
-  border-color: #C9A68D;
-  background: #F5EDE6;
+  border-color: var(--cafe-claro);
+  background: var(--cafe-muy-claro);
 }
 
 .upload-area.subiendo {
@@ -348,17 +348,17 @@
   background: #fff;
   border-radius: 12px;
   overflow: hidden;
-  border: 1.5px solid #E8D5C4;
+  border: 1.5px solid var(--cafe-suave);
   transition: border-color 0.2s, box-shadow 0.2s;
 }
 
 .galeria-item:hover {
-  border-color: #C9A68D;
+  border-color: var(--cafe-claro);
   box-shadow: 0 4px 16px rgba(90, 62, 43, 0.1);
 }
 
 .galeria-item.es-principal {
-  border-color: #C9A68D;
+  border-color: var(--cafe-claro);
   box-shadow: 0 0 0 2px rgba(201, 166, 141, 0.25);
 }
 
@@ -366,7 +366,7 @@
   position: relative;
   width: 100%;
   aspect-ratio: 4 / 3;
-  background: #F5EDE6;
+  background: var(--cafe-muy-claro);
 }
 
 .galeria-img-wrapper img {
@@ -405,21 +405,21 @@
   justify-content: center;
   width: 34px;
   height: 34px;
-  border: 1.5px solid #E8D5C4;
+  border: 1.5px solid var(--cafe-suave);
   border-radius: 8px;
-  background: #FDF9F5;
+  background: var(--crema);
   cursor: pointer;
   transition: all 0.2s;
 }
 
 .btn-estrella {
-  color: #C9A68D;
+  color: var(--cafe-claro);
 }
 
 .btn-estrella:hover {
-  background: #C9A68D;
+  background: var(--cafe-claro);
   color: #fff;
-  border-color: #C9A68D;
+  border-color: var(--cafe-claro);
 }
 
 .btn-eliminar {
@@ -453,7 +453,7 @@
 .galeria-vacia svg,
 .cargando-container svg,
 .sin-resultados svg {
-  color: #D4B8A5;
+  color: var(--cafe-pastel);
   margin-bottom: 0.75rem;
 }
 

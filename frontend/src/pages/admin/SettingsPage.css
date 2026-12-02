@@ -29,7 +29,7 @@
 
 .settings-card {
   background: #fff;
-  border: 1px solid var(--cafe-suave, #E8D5C4);
+  border: 1px solid var(--cafe-suave, var(--cafe-suave));
   border-radius: 12px;
   padding: 1.3rem 1.5rem;
 }
@@ -51,7 +51,7 @@
 }
 
 .settings-card-header svg {
-  color: var(--color-primary, #C9A68D);
+  color: var(--color-primary, var(--cafe-claro));
   flex-shrink: 0;
 }
 
@@ -65,7 +65,7 @@
 
 .settings-badge.activo   { background: #e8f5e9; color: #2e7d32; }
 .settings-badge.inactivo { background: #f5e6e6; color: #8B3A3A; }
-.settings-badge.neutral  { background: var(--cafe-muy-claro, #FDF9F5); color: var(--texto-medio); }
+.settings-badge.neutral  { background: var(--cafe-muy-claro, var(--crema)); color: var(--texto-medio); }
 .settings-badge.rol-superadmin { background: #fff3e0; color: #e65100; }
 .settings-badge.rol-admin      { background: #e3f2fd; color: #1565c0; }
 .settings-badge.rol-editor     { background: #f3e5f5; color: #6a1b9a; }
@@ -107,7 +107,7 @@
 
 .settings-input {
   padding: 0.65rem 0.9rem;
-  border: 1.5px solid var(--cafe-suave, #E8D5C4);
+  border: 1.5px solid var(--cafe-suave, var(--cafe-suave));
   border-radius: 8px;
   font-family: 'Montserrat', sans-serif;
   font-size: 0.9rem;
@@ -120,7 +120,7 @@
 
 .settings-input:focus {
   outline: none;
-  border-color: var(--color-primary, #C9A68D);
+  border-color: var(--color-primary, var(--cafe-claro));
   box-shadow: 0 0 0 3px rgba(201, 166, 141, 0.15);
 }
 
@@ -129,7 +129,7 @@
   align-items: center;
   gap: 0.4rem;
   padding: 0.6rem 1.2rem;
-  background: linear-gradient(135deg, #C9A68D, #D4B8A5);
+  background: linear-gradient(135deg, var(--cafe-claro), var(--cafe-pastel));
   color: #fff;
   border: none;
   border-radius: 8px;
@@ -202,13 +202,13 @@
   align-items: center;
   gap: 0.8rem;
   padding: 0.8rem 1rem;
-  background: var(--cafe-muy-claro, #FDF9F5);
+  background: var(--cafe-muy-claro, var(--crema));
   border-radius: 8px;
   border: 1px solid var(--cafe-suave);
 }
 
 .settings-sesion.actual {
-  border-color: var(--color-primary, #C9A68D);
+  border-color: var(--color-primary, var(--cafe-claro));
   background: #fffbf7;
 }
 

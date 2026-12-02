@@ -35,7 +35,7 @@
   justify-content: center;
   gap: 0.4rem;
   padding: 0.7rem 1.2rem;
-  background: linear-gradient(135deg, var(--cafe-claro, #C9A68D), var(--cafe-pastel, #D4B8A5));
+  background: linear-gradient(135deg, var(--cafe-claro, var(--cafe-claro)), var(--cafe-pastel, var(--cafe-pastel)));
   color: #fff;
   border: none;
   border-radius: 10px;
@@ -60,7 +60,7 @@
   padding: 3rem 1rem;
   gap: 1rem;
   color: var(--texto-medio, #8b7355);
-  background: var(--cafe-muy-claro, #FDF9F5);
+  background: var(--cafe-muy-claro, var(--crema));
   border-radius: 12px;
   text-align: center;
 }
@@ -79,8 +79,8 @@
 .servicios-loading-spinner {
   width: 36px;
   height: 36px;
-  border: 3px solid var(--cafe-claro, #E8D5C4);
-  border-top-color: var(--color-primary, #C9A68D);
+  border: 3px solid var(--cafe-claro, var(--cafe-suave));
+  border-top-color: var(--color-primary, var(--cafe-claro));
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
 }
@@ -98,7 +98,7 @@
 
 .servicios-grupo {
   background: #fff;
-  border: 1px solid var(--cafe-claro, #E8D5C4);
+  border: 1px solid var(--cafe-claro, var(--cafe-suave));
   border-radius: 12px;
   overflow: hidden;
 }
@@ -109,7 +109,7 @@
   align-items: center;
   justify-content: space-between;
   padding: 1rem 1.2rem;
-  background: var(--cafe-muy-claro, #FDF9F5);
+  background: var(--cafe-muy-claro, var(--crema));
   border: none;
   cursor: pointer;
   font-size: 0.95rem;
@@ -119,7 +119,7 @@
 }
 
 .grupo-header:active {
-  background: var(--cafe-suave, #F5EDE6);
+  background: var(--cafe-suave, var(--cafe-muy-claro));
 }
 
 .grupo-header-left {
@@ -147,7 +147,7 @@
 
 /* === Filas de servicios === */
 .grupo-servicios {
-  border-top: 1px solid var(--cafe-claro, #E8D5C4);
+  border-top: 1px solid var(--cafe-claro, var(--cafe-suave));
 }
 
 .servicio-fila {
@@ -155,7 +155,7 @@
   flex-direction: column;
   gap: 0.6rem;
   padding: 0.85rem 1rem;
-  border-bottom: 1px solid var(--cafe-muy-claro, #FDF9F5);
+  border-bottom: 1px solid var(--cafe-muy-claro, var(--crema));
   transition: background 0.15s;
 }
 
@@ -165,7 +165,7 @@
 
 .servicio-fila.editando {
   background: #fffbf7;
-  border-left: 3px solid var(--color-primary, #C9A68D);
+  border-left: 3px solid var(--color-primary, var(--cafe-claro));
 }
 
 .servicio-fila.inactivo {
@@ -180,7 +180,7 @@
 }
 
 .servicio-fila-icon {
-  color: var(--color-primary, #C9A68D);
+  color: var(--color-primary, var(--cafe-claro));
   flex-shrink: 0;
   margin-top: 0.15rem;
 }
@@ -229,7 +229,7 @@
   font-size: 0.78rem;
   color: var(--texto-medio, #8b7355);
   white-space: nowrap;
-  background: var(--cafe-muy-claro, #FDF9F5);
+  background: var(--cafe-muy-claro, var(--crema));
   padding: 0.25rem 0.6rem;
   border-radius: 6px;
 }
@@ -243,7 +243,7 @@
 .cap-btn {
   width: 32px;
   height: 32px;
-  border: 1px solid var(--cafe-claro, #E8D5C4);
+  border: 1px solid var(--cafe-claro, var(--cafe-suave));
   background: #fff;
   border-radius: 6px;
   cursor: pointer;
@@ -255,7 +255,7 @@
 }
 
 .cap-btn:active:not(:disabled) {
-  background: var(--cafe-suave, #F5EDE6);
+  background: var(--cafe-suave, var(--cafe-muy-claro));
 }
 
 .cap-btn:disabled {
@@ -333,7 +333,7 @@
 .btn-toggle,
 .btn-guardar,
 .btn-cancelar-edicion {
-  border: 1px solid var(--cafe-claro, #E8D5C4);
+  border: 1px solid var(--cafe-claro, var(--cafe-suave));
   background: #fff;
   border-radius: 6px;
   cursor: pointer;
@@ -351,7 +351,7 @@
 }
 
 .btn-editar-rapido:active {
-  background: var(--cafe-muy-claro, #FDF9F5);
+  background: var(--cafe-muy-claro, var(--crema));
   transform: scale(0.95);
 }
 
@@ -364,7 +364,7 @@
 }
 
 .btn-editar-completo:active {
-  background: var(--cafe-suave, #F5EDE6);
+  background: var(--cafe-suave, var(--cafe-muy-claro));
   transform: scale(0.97);
 }
 
@@ -449,7 +449,7 @@
 .serv-form-field select,
 .serv-form-field textarea {
   padding: 0.6rem 0.8rem;
-  border: 1.5px solid var(--cafe-claro, #E8D5C4);
+  border: 1.5px solid var(--cafe-claro, var(--cafe-suave));
   border-radius: 8px;
   font-size: 0.92rem;
   font-family: inherit;
@@ -469,7 +469,7 @@
 .serv-form-field select:focus,
 .serv-form-field textarea:focus {
   outline: none;
-  border-color: var(--cafe-pastel, #C9A68D);
+  border-color: var(--cafe-pastel, var(--cafe-claro));
 }
 
 .field-hint {
@@ -513,7 +513,7 @@
 }
 
 .btn-guardar-form {
-  background: linear-gradient(135deg, var(--cafe-claro, #C9A68D), var(--cafe-pastel, #D4B8A5));
+  background: linear-gradient(135deg, var(--cafe-claro, var(--cafe-claro)), var(--cafe-pastel, var(--cafe-pastel)));
   color: #fff;
 }
 
@@ -590,11 +590,11 @@
   }
 
   .grupo-header:hover {
-    background: var(--cafe-suave, #F5EDE6);
+    background: var(--cafe-suave, var(--cafe-muy-claro));
   }
 
   .btn-editar-completo:hover {
-    background: var(--cafe-suave, #F5EDE6);
+    background: var(--cafe-suave, var(--cafe-muy-claro));
   }
 
   .btn-desactivar-servicio:hover {

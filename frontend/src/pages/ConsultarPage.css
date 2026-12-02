@@ -12,7 +12,7 @@
 .consultar-titulo {
   font-family: var(--font-brand, 'Great Vibes', cursive);
   font-size: 2.2rem;
-  color: var(--cafe-claro, #C9A68D);
+  color: var(--cafe-claro, var(--cafe-claro));
   text-align: center;
   margin: 0 0 0.3rem;
 }
@@ -37,7 +37,7 @@
   gap: 1rem;
   padding: 1.2rem;
   background: #fff;
-  border: 2px solid var(--cafe-suave, #E8D5C4);
+  border: 2px solid var(--cafe-suave, var(--cafe-suave));
   border-radius: 14px;
   cursor: pointer;
   text-align: left;
@@ -50,7 +50,7 @@
 }
 
 .consultar-modo-btn svg {
-  color: var(--cafe-claro, #C9A68D);
+  color: var(--cafe-claro, var(--cafe-claro));
   flex-shrink: 0;
 }
 
@@ -75,7 +75,7 @@
   background: #fff;
   border-radius: 14px;
   padding: 1.2rem;
-  border: 1.5px solid var(--cafe-suave, #E8D5C4);
+  border: 1.5px solid var(--cafe-suave, var(--cafe-suave));
 }
 
 .consultar-volver {
@@ -84,7 +84,7 @@
   gap: 0.3rem;
   background: none;
   border: none;
-  color: var(--cafe-claro, #C9A68D);
+  color: var(--cafe-claro, var(--cafe-claro));
   font-size: 0.85rem;
   font-weight: 600;
   cursor: pointer;
@@ -121,7 +121,7 @@
 .consultar-input-row input {
   flex: 1;
   padding: 0.7rem 0.9rem;
-  border: 1.5px solid var(--cafe-suave, #E8D5C4);
+  border: 1.5px solid var(--cafe-suave, var(--cafe-suave));
   border-radius: 10px;
   font-size: 0.95rem;
   font-family: inherit;
@@ -130,7 +130,7 @@
 
 .consultar-input-row input:focus {
   outline: none;
-  border-color: var(--cafe-claro, #C9A68D);
+  border-color: var(--cafe-claro, var(--cafe-claro));
 }
 
 .consultar-input-codigo {
@@ -142,7 +142,7 @@
 
 .consultar-input-row button {
   padding: 0.7rem 1rem;
-  background: linear-gradient(135deg, var(--cafe-claro, #C9A68D), var(--cafe-pastel, #D4B8A5));
+  background: linear-gradient(135deg, var(--cafe-claro, var(--cafe-claro)), var(--cafe-pastel, var(--cafe-pastel)));
   color: #fff;
   border: none;
   border-radius: 10px;
@@ -168,13 +168,13 @@
   align-items: center;
   gap: 0.7rem;
   padding: 0.8rem;
-  background: var(--cafe-muy-claro, #FDF9F5);
+  background: var(--cafe-muy-claro, var(--crema));
   border-radius: 10px;
   margin-bottom: 1rem;
 }
 
 .consultar-verificar-header svg {
-  color: var(--cafe-claro, #C9A68D);
+  color: var(--cafe-claro, var(--cafe-claro));
   flex-shrink: 0;
 }
 
@@ -200,7 +200,7 @@
   margin-top: 0.8rem;
   background: none;
   border: none;
-  color: var(--cafe-claro, #C9A68D);
+  color: var(--cafe-claro, var(--cafe-claro));
   font-size: 0.82rem;
   font-weight: 600;
   cursor: pointer;
@@ -253,7 +253,7 @@
   gap: 0.8rem;
   padding: 1rem;
   background: #fff;
-  border: 1.5px solid var(--cafe-suave, #E8D5C4);
+  border: 1.5px solid var(--cafe-suave, var(--cafe-suave));
   border-radius: 12px;
   cursor: pointer;
   text-align: left;
@@ -263,7 +263,7 @@
 
 .consultar-lista-item:active {
   transform: scale(0.98);
-  border-color: var(--cafe-claro, #C9A68D);
+  border-color: var(--cafe-claro, var(--cafe-claro));
 }
 
 .consultar-lista-left {
@@ -362,7 +362,7 @@
   color: var(--texto-oscuro, #2c1810);
   margin: 0 0 0.6rem;
   padding-bottom: 0.5rem;
-  border-bottom: 1px solid var(--cafe-suave, #E8D5C4);
+  border-bottom: 1px solid var(--cafe-suave, var(--cafe-suave));
 }
 
 .consultar-info-list {
@@ -380,7 +380,7 @@
 }
 
 .consultar-info-item svg {
-  color: var(--cafe-claro, #C9A68D);
+  color: var(--cafe-claro, var(--cafe-claro));
   flex-shrink: 0;
 }
 
@@ -396,12 +396,12 @@
   align-items: flex-start;
   gap: 0.5rem;
   padding: 0.5rem 0.6rem;
-  background: var(--cafe-muy-claro, #FDF9F5);
+  background: var(--cafe-muy-claro, var(--crema));
   border-radius: 8px;
 }
 
 .consultar-servicio-item svg:first-child {
-  color: var(--cafe-claro, #C9A68D);
+  color: var(--cafe-claro, var(--cafe-claro));
   flex-shrink: 0;
   margin-top: 0.15rem;
 }
@@ -421,7 +421,7 @@
 
 .consultar-servicio-piezas {
   font-size: 0.72rem;
-  color: var(--cafe-claro, #C9A68D);
+  color: var(--cafe-claro, var(--cafe-claro));
   font-weight: 600;
 }
 
@@ -441,7 +441,7 @@
   gap: 0.5rem;
   width: 100%;
   padding: 0.8rem;
-  background: linear-gradient(135deg, var(--cafe-claro, #C9A68D), var(--cafe-pastel, #D4B8A5));
+  background: linear-gradient(135deg, var(--cafe-claro, var(--cafe-claro)), var(--cafe-pastel, var(--cafe-pastel)));
   color: #fff;
   border: none;
   border-radius: 12px;
@@ -489,13 +489,13 @@
   }
 
   .consultar-modo-btn:hover {
-    border-color: var(--cafe-claro, #C9A68D);
+    border-color: var(--cafe-claro, var(--cafe-claro));
     transform: translateY(-2px);
     box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
   }
 
   .consultar-lista-item:hover {
-    border-color: var(--cafe-claro, #C9A68D);
+    border-color: var(--cafe-claro, var(--cafe-claro));
     box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
   }
 }

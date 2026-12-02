@@ -4,6 +4,7 @@ import { useAuth } from '../../context/AuthContext';
 import { Eye, EyeOff, LogIn, ShieldCheck, KeyRound, Mail, Phone, PhoneCall, HelpCircle, ArrowLeft } from 'lucide-react';
 import { showToast } from '../../utils/toast';
 import api from '../../services/api';
+import marca from '../../config/marca';
 import './LoginPage.css';
 
 // Vistas: 'login' | 'mfa' | 'recovery' | 'recovery_method' | 'recovery_sms' | 'recovery_llamada' | 'recovery_pregunta' | 'recovery_pregunta_reset'
@@ -244,7 +245,7 @@ export default function LoginPage() {
     <div className="login-page">
       <div className="login-card">
         <div className="login-header">
-          <h1 className="login-brand">Dream Day</h1>
+          <h1 className="login-brand">{marca.nombre}</h1>
           <p className="login-subtitle">{subtitulos[vista] || 'Recuperar contraseña'}</p>
         </div>
 

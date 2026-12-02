@@ -8,6 +8,9 @@
    ============================================ */
 
 import { jsPDF } from 'jspdf';
+import marca from '../config/marca';
+
+var MARCA_SLUG = marca.nombre.replace(/[^A-Za-z0-9]/g, '') || 'OrdenDelDia';
 
 var COLORES = {
   cafePrincipal: [201, 166, 141],
@@ -55,7 +58,7 @@ export function generarPdfOrdenDelDia(data, equipoFiltro, asignaciones) {
   doc.setFont('times', 'italic');
   doc.setFontSize(20);
   doc.setTextColor(255, 255, 255);
-  doc.text('Dream Day', margin, 12);
+  doc.text(marca.nombre, margin, 12);
 
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(13);
@@ -277,13 +280,13 @@ export function generarPdfOrdenDelDia(data, equipoFiltro, asignaciones) {
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(7);
     doc.setTextColor.apply(doc, COLORES.textoMedio);
-    var footerTexto = 'Dream Day · ' + formatearFechaLarga(data.fecha);
+    var footerTexto = marca.nombre + ' · ' + formatearFechaLarga(data.fecha);
     if (equipoFiltro) footerTexto += ' · Equipo ' + equipoFiltro;
     doc.text(footerTexto, margin, pageHeight - 5);
     doc.text('Pág ' + p + '/' + totalPages, pageWidth - margin, pageHeight - 5, { align: 'right' });
   }
 
-  var nombreArchivo = 'DreamDay_OrdenDelDia_' + data.fecha;
+  var nombreArchivo = MARCA_SLUG + '_OrdenDelDia_' + data.fecha;
   if (equipoFiltro) nombreArchivo += '_Equipo' + equipoFiltro;
   doc.save(nombreArchivo + '.pdf');
 }

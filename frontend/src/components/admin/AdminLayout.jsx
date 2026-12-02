@@ -17,6 +17,7 @@ import {
   ChevronRight
 } from 'lucide-react';
 import AvisoAdminModal from '../legal/AvisoAdminModal';
+import marca from '../../config/marca';
 import './AdminLayout.css';
 
 export default function AdminLayout() {
@@ -62,7 +63,7 @@ export default function AdminLayout() {
       <aside className={`admin-sidebar ${sidebarOpen ? 'open' : ''}`}>
         <div className="admin-sidebar-header">
           <img src="/logo.png" alt="" className="admin-logo" />
-          <span className="admin-brand">Dream Day</span>
+          <span className="admin-brand">{marca.nombre}</span>
           <span className="admin-brand-sub">Panel Admin</span>
           <button className="admin-sidebar-close" onClick={closeSidebar}>
             <X size={20} />
@@ -107,7 +108,7 @@ export default function AdminLayout() {
             <Menu size={24} />
           </button>
           <img src="/logo.png" alt="" className="admin-topbar-logo" />
-          <span className="admin-topbar-brand">Dream Day</span>
+          <span className="admin-topbar-brand">{marca.nombre}</span>
           <div className="admin-topbar-spacer"></div>
         </header>
 

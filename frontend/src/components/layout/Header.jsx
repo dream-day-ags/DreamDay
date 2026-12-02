@@ -12,6 +12,7 @@ import { ShoppingCart } from 'lucide-react';
 import CartDrawer from '../carrito/CartDrawer';
 import carritoStorage from '../../utils/carrito';
 import frontendLogger from '../../utils/frontendLogger';
+import marca from '../../config/marca';
 import './Header.css';
 
 function Header() {
@@ -76,7 +77,7 @@ function Header() {
         <div className="header-container">
           <Link to="/" className="logo-container" onClick={closeMenu}>
             <img src="/logo.png" alt="" className="logo-img" />
-            <span className="logo-text">Dream Day</span>
+            <span className="logo-text">{marca.nombre}</span>
           </Link>
 
           {/* Nav Desktop */}

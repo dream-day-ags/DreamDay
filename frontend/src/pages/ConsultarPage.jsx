@@ -15,6 +15,7 @@ import {
   AlertCircle, CheckCircle, CheckCircle2, MessageCircle,
   XCircle, Download, Mail, Hash, ArrowLeft, Send, Shield
 } from 'lucide-react';
+import marca from '../config/marca';
 import './ConsultarPage.css';
 
 var ESTADOS_INFO = {
@@ -24,7 +25,7 @@ var ESTADOS_INFO = {
   rechazada: { icon: <XCircle size={24} />, label: 'Rechazada', color: '#e74c3c', mensaje: 'Esta cotización fue rechazada.' },
   cancelada: { icon: <XCircle size={24} />, label: 'Cancelada', color: '#95a5a6', mensaje: 'Esta cotización fue cancelada.' },
   conflicto: { icon: <AlertCircle size={24} />, label: 'En revisión', color: '#8e44ad', mensaje: 'Te contactaremos para ofrecerte alternativas.' },
-  completada: { icon: <CheckCircle2 size={24} />, label: 'Completada', color: '#16a085', mensaje: '¡Tu evento ya se realizó! Gracias por confiar en Dream Day.' }
+  completada: { icon: <CheckCircle2 size={24} />, label: 'Completada', color: '#16a085', mensaje: '¡Tu evento ya se realizó! Gracias por confiar en ' + marca.nombre + '.' }
 };
 
 function ConsultarPage() {

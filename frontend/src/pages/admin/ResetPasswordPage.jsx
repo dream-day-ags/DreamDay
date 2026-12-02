@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { KeyRound, Eye, EyeOff } from 'lucide-react';
 import { showToast } from '../../utils/toast';
 import api from '../../services/api';
+import marca from '../../config/marca';
 import './LoginPage.css';
 
 export default function ResetPasswordPage() {
@@ -21,7 +22,7 @@ export default function ResetPasswordPage() {
       <div className="login-page">
         <div className="login-card">
           <div className="login-header">
-            <h1 className="login-brand">Dream Day</h1>
+            <h1 className="login-brand">{marca.nombre}</h1>
             <p className="login-subtitle">Token inválido</p>
           </div>
           <p style={{ textAlign: 'center', color: 'var(--texto-medio)', padding: '1rem' }}>
@@ -57,7 +58,7 @@ export default function ResetPasswordPage() {
     <div className="login-page">
       <div className="login-card">
         <div className="login-header">
-          <h1 className="login-brand">Dream Day</h1>
+          <h1 className="login-brand">{marca.nombre}</h1>
           <p className="login-subtitle">Nueva contraseña</p>
         </div>
 

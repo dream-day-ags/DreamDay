@@ -36,7 +36,7 @@
   justify-content: center;
   gap: 0.4rem;
   padding: 0.7rem 1.2rem;
-  background: linear-gradient(135deg, var(--cafe-claro, #C9A68D), var(--cafe-pastel, #D4B8A5));
+  background: linear-gradient(135deg, var(--cafe-claro, var(--cafe-claro)), var(--cafe-pastel, var(--cafe-pastel)));
   color: #fff;
   border: none;
   border-radius: 10px;
@@ -62,7 +62,7 @@
   padding: 3rem 1rem;
   gap: 1rem;
   color: var(--texto-medio, #8b7355);
-  background: var(--cafe-muy-claro, #FDF9F5);
+  background: var(--cafe-muy-claro, var(--crema));
   border-radius: 12px;
   text-align: center;
 }
@@ -70,8 +70,8 @@
 .categorias-loading-spinner {
   width: 36px;
   height: 36px;
-  border: 3px solid var(--cafe-claro, #E8D5C4);
-  border-top-color: var(--cafe-pastel, #C9A68D);
+  border: 3px solid var(--cafe-claro, var(--cafe-suave));
+  border-top-color: var(--cafe-pastel, var(--cafe-claro));
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
 }
@@ -89,7 +89,7 @@
 
 .categoria-card {
   background: #fff;
-  border: 1.5px solid var(--cafe-claro, #E8D5C4);
+  border: 1.5px solid var(--cafe-claro, var(--cafe-suave));
   border-radius: 12px;
   padding: 1rem;
   transition: all 0.2s ease;
@@ -160,8 +160,8 @@
   flex-wrap: wrap;
   gap: 0.5rem 1rem;
   padding: 0.6rem 0;
-  border-top: 1px solid var(--cafe-muy-claro, #F5EDE6);
-  border-bottom: 1px solid var(--cafe-muy-claro, #F5EDE6);
+  border-top: 1px solid var(--cafe-muy-claro, var(--cafe-muy-claro));
+  border-bottom: 1px solid var(--cafe-muy-claro, var(--cafe-muy-claro));
   margin-bottom: 0.8rem;
 }
 
@@ -202,12 +202,12 @@
 }
 
 .btn-editar {
-  border-color: var(--cafe-pastel, #C9A68D);
+  border-color: var(--cafe-pastel, var(--cafe-claro));
   color: var(--cafe-pastel, #8b7355);
 }
 
 .btn-editar:active {
-  background: var(--cafe-muy-claro, #FDF9F5);
+  background: var(--cafe-muy-claro, var(--crema));
   transform: scale(0.97);
 }
 
@@ -255,7 +255,7 @@
 
 .cat-form-field input {
   padding: 0.65rem 0.85rem;
-  border: 1.5px solid var(--cafe-claro, #E8D5C4);
+  border: 1.5px solid var(--cafe-claro, var(--cafe-suave));
   border-radius: 8px;
   font-size: 0.95rem;
   font-family: inherit;
@@ -266,7 +266,7 @@
 
 .cat-form-field input:focus {
   outline: none;
-  border-color: var(--cafe-pastel, #C9A68D);
+  border-color: var(--cafe-pastel, var(--cafe-claro));
 }
 
 .field-hint {
@@ -298,7 +298,7 @@
   flex-wrap: wrap;
   gap: 0.35rem;
   padding: 0.6rem;
-  background: var(--cafe-muy-claro, #FDF9F5);
+  background: var(--cafe-muy-claro, var(--crema));
   border-radius: 8px;
 }
 
@@ -322,8 +322,8 @@
 }
 
 .icono-chip.seleccionado {
-  border-color: var(--cafe-pastel, #C9A68D);
-  background: var(--cafe-muy-claro, #FDF9F5);
+  border-color: var(--cafe-pastel, var(--cafe-claro));
+  background: var(--cafe-muy-claro, var(--crema));
   box-shadow: 0 2px 6px rgba(201, 166, 141, 0.25);
 }
 
@@ -357,7 +357,7 @@
 }
 
 .btn-guardar {
-  background: linear-gradient(135deg, var(--cafe-claro, #C9A68D), var(--cafe-pastel, #D4B8A5));
+  background: linear-gradient(135deg, var(--cafe-claro, var(--cafe-claro)), var(--cafe-pastel, var(--cafe-pastel)));
   color: #fff;
 }
 
@@ -422,7 +422,7 @@
   }
 
   .btn-editar:hover {
-    background: var(--cafe-muy-claro, #FDF9F5);
+    background: var(--cafe-muy-claro, var(--crema));
   }
 
   .btn-desactivar:hover {
@@ -434,7 +434,7 @@
   }
 
   .icono-chip:hover {
-    border-color: var(--cafe-claro, #E8D5C4);
+    border-color: var(--cafe-claro, var(--cafe-suave));
   }
 }
 

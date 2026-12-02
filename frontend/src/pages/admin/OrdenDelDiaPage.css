@@ -28,7 +28,7 @@
 /* === Selector === */
 .orden-selector-card {
   background: #fff;
-  border: 1.5px solid var(--cafe-claro, #E8D5C4);
+  border: 1.5px solid var(--cafe-claro, var(--cafe-suave));
   border-radius: 12px;
   padding: 1rem;
   margin-bottom: 1rem;
@@ -57,7 +57,7 @@
 
 .orden-fecha-field input[type="date"] {
   padding: 0.6rem 0.8rem;
-  border: 1.5px solid var(--cafe-claro, #E8D5C4);
+  border: 1.5px solid var(--cafe-claro, var(--cafe-suave));
   border-radius: 8px;
   font-size: 0.95rem;
   font-family: inherit;
@@ -66,7 +66,7 @@
 
 .orden-fecha-field input:focus {
   outline: none;
-  border-color: var(--cafe-pastel, #C9A68D);
+  border-color: var(--cafe-pastel, var(--cafe-claro));
 }
 
 .orden-fecha-humana {
@@ -111,7 +111,7 @@
 }
 
 .btn-pdf-completo {
-  background: linear-gradient(135deg, var(--cafe-claro, #C9A68D), var(--cafe-pastel, #D4B8A5));
+  background: linear-gradient(135deg, var(--cafe-claro, var(--cafe-claro)), var(--cafe-pastel, var(--cafe-pastel)));
   color: #fff;
 }
 
@@ -134,7 +134,7 @@
   padding: 3rem 1rem;
   gap: 0.8rem;
   color: var(--texto-medio, #8b7355);
-  background: var(--cafe-muy-claro, #FDF9F5);
+  background: var(--cafe-muy-claro, var(--crema));
   border-radius: 12px;
   text-align: center;
 }
@@ -142,8 +142,8 @@
 .orden-spinner {
   width: 30px;
   height: 30px;
-  border: 3px solid var(--cafe-claro, #E8D5C4);
-  border-top-color: var(--cafe-pastel, #C9A68D);
+  border: 3px solid var(--cafe-claro, var(--cafe-suave));
+  border-top-color: var(--cafe-pastel, var(--cafe-claro));
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
 }
@@ -159,7 +159,7 @@
   justify-content: center;
   gap: 0.5rem;
   padding: 0.6rem 1rem;
-  background: var(--cafe-muy-claro, #FDF9F5);
+  background: var(--cafe-muy-claro, var(--crema));
   border-radius: 8px;
   margin-bottom: 1rem;
   font-size: 0.82rem;
@@ -177,7 +177,7 @@
 
 .orden-evento {
   background: #fff;
-  border: 1.5px solid var(--cafe-claro, #E8D5C4);
+  border: 1.5px solid var(--cafe-claro, var(--cafe-suave));
   border-radius: 12px;
   overflow: hidden;
 }
@@ -187,7 +187,7 @@
   align-items: center;
   justify-content: space-between;
   padding: 0.7rem 0.9rem;
-  background: linear-gradient(135deg, var(--cafe-claro, #C9A68D), var(--cafe-pastel, #D4B8A5));
+  background: linear-gradient(135deg, var(--cafe-claro, var(--cafe-claro)), var(--cafe-pastel, var(--cafe-pastel)));
   color: #fff;
   gap: 0.5rem;
   flex-wrap: wrap;
@@ -223,7 +223,7 @@
   padding: 0.5rem 0.9rem;
   font-size: 0.78rem;
   color: var(--texto-medio, #8b7355);
-  border-bottom: 1px solid var(--cafe-muy-claro, #F5EDE6);
+  border-bottom: 1px solid var(--cafe-muy-claro, var(--cafe-muy-claro));
 }
 
 .orden-evento-meta span {
@@ -242,18 +242,18 @@
   display: grid;
   grid-template-columns: 28px 1fr 55px 55px 60px;
   padding: 0.5rem 0.7rem;
-  background: var(--cafe-muy-claro, #FDF9F5);
+  background: var(--cafe-muy-claro, var(--crema));
   font-size: 0.65rem;
   font-weight: 700;
   color: var(--texto-medio, #8b7355);
   text-transform: uppercase;
   letter-spacing: 0.3px;
-  border-bottom: 1px solid var(--cafe-claro, #E8D5C4);
+  border-bottom: 1px solid var(--cafe-claro, var(--cafe-suave));
   gap: 4px;
 }
 
 .orden-servicio-bloque {
-  border-bottom: 1px solid var(--cafe-muy-claro, #F5EDE6);
+  border-bottom: 1px solid var(--cafe-muy-claro, var(--cafe-muy-claro));
 }
 
 .orden-servicio-bloque:last-child {
@@ -271,7 +271,7 @@
 }
 
 .orden-tabla-fila:nth-child(odd) {
-  background: var(--cafe-muy-claro, #FDF9F5);
+  background: var(--cafe-muy-claro, var(--crema));
 }
 
 /* Equipo coloring */
@@ -285,7 +285,7 @@
 
 .col-num {
   font-weight: 700;
-  color: var(--cafe-pastel, #C9A68D);
+  color: var(--cafe-pastel, var(--cafe-claro));
   font-size: 0.85rem;
 }
 
@@ -391,7 +391,7 @@
 }
 
 .orden-contenido svg {
-  color: var(--cafe-pastel, #C9A68D);
+  color: var(--cafe-pastel, var(--cafe-claro));
   flex-shrink: 0;
   margin-top: 0.1rem;
 }
@@ -421,7 +421,7 @@
   padding: 0.6rem 0.9rem;
   font-size: 0.72rem;
   color: var(--texto-medio, #8b7355);
-  background: var(--cafe-muy-claro, #FDF9F5);
+  background: var(--cafe-muy-claro, var(--crema));
   border-radius: 8px;
   display: flex;
   flex-direction: column;

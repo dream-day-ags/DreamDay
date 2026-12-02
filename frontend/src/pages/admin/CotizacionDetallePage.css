@@ -47,7 +47,7 @@
   align-items: center;
   gap: 0.4rem;
   padding: 0.55rem 0.85rem;
-  background: linear-gradient(135deg, var(--cafe-claro, #C9A68D), var(--cafe-pastel, #D4B8A5));
+  background: linear-gradient(135deg, var(--cafe-claro, var(--cafe-claro)), var(--cafe-pastel, var(--cafe-pastel)));
   color: #fff;
   border: none;
   border-radius: 10px;

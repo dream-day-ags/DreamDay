@@ -162,7 +162,7 @@ a.modal-btn {
 }
 
 .modal-btn-primario {
-  background: linear-gradient(135deg, var(--cafe-claro, #C9A68D), var(--cafe-pastel, #D4B8A5));
+  background: linear-gradient(135deg, var(--cafe-claro, var(--cafe-claro)), var(--cafe-pastel, var(--cafe-pastel)));
   border: none;
   color: var(--blanco, #fff);
 }
@@ -174,13 +174,13 @@ a.modal-btn {
 
 .modal-btn-secundario {
   background: var(--blanco, #fff);
-  border: 2px solid var(--cafe-suave, #E8D5C4);
+  border: 2px solid var(--cafe-suave, var(--cafe-suave));
   color: var(--texto-medio, #666);
 }
 
 .modal-btn-secundario:hover {
-  border-color: var(--cafe-claro, #C9A68D);
-  color: var(--cafe-claro, #C9A68D);
+  border-color: var(--cafe-claro, var(--cafe-claro));
+  color: var(--cafe-claro, var(--cafe-claro));
 }
 
 .modal-btn-peligro {

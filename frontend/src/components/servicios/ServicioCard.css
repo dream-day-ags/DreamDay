@@ -6,7 +6,7 @@
   background: #fff;
   border-radius: 14px;
   overflow: hidden;
-  border: 1.5px solid #E8D5C4;
+  border: 1.5px solid var(--cafe-suave);
   transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
   display: flex;
   flex-direction: column;
@@ -14,10 +14,10 @@
 .servicio-card:hover {
   transform: translateY(-4px);
   box-shadow: 0 12px 32px rgba(90, 62, 43, 0.12);
-  border-color: #D4B8A5;
+  border-color: var(--cafe-pastel);
 }
 .servicio-card.en-carrito {
-  border-color: #C9A68D;
+  border-color: var(--cafe-claro);
   box-shadow: 0 0 0 2px rgba(201, 166, 141, 0.2);
 }
 /* --- Imagen --- */
@@ -25,7 +25,7 @@
   position: relative;
   width: 100%;
   aspect-ratio: 4 / 3;
-  background: #F5EDE6;
+  background: var(--cafe-muy-claro);
   overflow: hidden;
 }
 .servicio-card-imagen img {
@@ -42,8 +42,8 @@
   align-items: center;
   justify-content: center;
   height: 100%;
-  color: #D4B8A5;
-  background: linear-gradient(135deg, #F5EDE6 0%, #FDF9F5 100%);
+  color: var(--cafe-pastel);
+  background: linear-gradient(135deg, var(--cafe-muy-claro) 0%, var(--crema) 100%);
 }
 .servicio-card-fotos-count {
   position: absolute;
@@ -116,21 +116,21 @@
   margin-top: auto;
 }
 .servicio-card-btn.btn-agregar {
-  background: #C9A68D;
+  background: var(--cafe-claro);
   color: #fff;
-  border-color: #C9A68D;
+  border-color: var(--cafe-claro);
 }
 .servicio-card-btn.btn-agregar:hover {
   background: #b8936f;
   border-color: #b8936f;
 }
 .servicio-card-btn.btn-quitar {
-  background: #F5EDE6;
-  color: #C9A68D;
-  border-color: #D4B8A5;
+  background: var(--cafe-muy-claro);
+  color: var(--cafe-claro);
+  border-color: var(--cafe-pastel);
 }
 .servicio-card-btn.btn-quitar:hover {
-  background: #E8D5C4;
+  background: var(--cafe-suave);
   color: #5a3e2b;
 }
 
@@ -168,7 +168,7 @@
   padding: 4px;
 }
 .lightbox-cerrar:hover {
-  color: #D4B8A5;
+  color: var(--cafe-pastel);
 }
 .lightbox-nav {
   position: absolute;

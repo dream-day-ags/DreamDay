@@ -24,6 +24,7 @@ import {
 } from 'lucide-react';
 import './CotizacionDetallePage.css';
 import { generarPdfCotizacion } from '../../utils/generarPdfCotizacion';
+import marca from '../../config/marca';
 
 export default function CotizacionDetallePage() {
   var { id } = useParams();
@@ -383,7 +384,7 @@ export default function CotizacionDetallePage() {
         <a
           className="det-whatsapp-link"
           href={'https://wa.me/52' + cliente.telefono + '?text=' + encodeURIComponent(
-            'Hola, soy del equipo Dream Day. Estoy revisando tu cotización ' + cot.codigoReferencia + '.'
+            'Hola, soy del equipo ' + marca.nombre + '. Estoy revisando tu cotización ' + cot.codigoReferencia + '.'
           )}
           target="_blank"
           rel="noopener noreferrer"

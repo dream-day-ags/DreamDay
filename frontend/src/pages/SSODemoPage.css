@@ -1,6 +1,6 @@
 .sso-page {
   min-height: 100vh;
-  background: var(--cafe-muy-claro, #FDF9F5);
+  background: var(--cafe-muy-claro, var(--crema));
   display: flex;
   align-items: center;
   justify-content: center;
@@ -10,7 +10,7 @@
 .sso-card {
   background: #fff;
   border-radius: 16px;
-  border: 1px solid var(--cafe-suave, #E8D5C4);
+  border: 1px solid var(--cafe-suave, var(--cafe-suave));
   padding: 2rem;
   max-width: 520px;
   width: 100%;
@@ -83,7 +83,7 @@
   width: 38px;
   height: 38px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #C9A68D, #D4B8A5);
+  background: linear-gradient(135deg, var(--cafe-claro), var(--cafe-pastel));
   color: #fff;
   display: flex;
   align-items: center;

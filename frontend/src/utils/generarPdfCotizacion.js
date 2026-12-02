@@ -10,6 +10,10 @@
    ============================================ */
 
 import { jsPDF } from 'jspdf';
+import marca from '../config/marca';
+
+// Prefijo del nombre de archivo (sin espacios), p. ej. DreamDay
+var MARCA_SLUG = marca.nombre.replace(/[^A-Za-z0-9]/g, '') || 'Cotizacion';
 
 // Paleta Dream Day (hex a RGB para jsPDF)
 var COLORES = {
@@ -118,13 +122,13 @@ export function generarPdfCotizacion(cotizacion, modo) {
   doc.setFont('times', 'italic');
   doc.setFontSize(32);
   doc.setTextColor.apply(doc, COLORES.cafePrincipal);
-  doc.text('Dream Day', margin, 22);
+  doc.text(marca.nombre, margin, 22);
 
   // Tagline
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(9);
   doc.setTextColor.apply(doc, COLORES.textoMedio);
-  doc.text('Hacemos realidad tus sueños', margin, 28);
+  doc.text(marca.eslogan, margin, 28);
 
   // Subtítulo en la derecha
   doc.setFont('helvetica', 'bold');
@@ -420,11 +424,11 @@ export function generarPdfCotizacion(cotizacion, modo) {
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(7);
   doc.setTextColor.apply(doc, COLORES.textoMedio);
-  doc.text('© ' + new Date().getFullYear() + ' Dream Day · Aguascalientes, México',
+  doc.text('© ' + new Date().getFullYear() + ' ' + marca.nombre + ' · ' + marca.ciudad,
     pageWidth / 2, pageHeight - 4, { align: 'center' });
 
   // Descargar
-  var nombreArchivo = 'DreamDay_' +
+  var nombreArchivo = MARCA_SLUG + '_' +
     (cotizacion.codigoReferencia || 'cotizacion') +
     '_' + modo + '.pdf';
   doc.save(nombreArchivo);

@@ -8,6 +8,7 @@
 
 import { Link } from 'react-router-dom';
 import { Phone, Mail, MapPin } from 'lucide-react';
+import marca from '../../config/marca';
 import './Footer.css';
 
 function Footer() {
@@ -27,7 +28,7 @@ function Footer() {
       <div className="footer-container">
         {/* Columna 1: Brand */}
         <div className="footer-brand">
-          <div className="brand-title">Dream Day</div>
+          <div className="brand-title">{marca.nombre}</div>
           <p>
             Hacemos realidad el evento de tus sueños. Empresa de Aguascalientes
             especializada en ofrecer una experiencia completa para tu evento.
@@ -155,7 +156,7 @@ function Footer() {
 
       {/* Bottom bar */}
       <div className="footer-bottom">
-        <p>&copy; {currentYear} Dream Day — Todo para tu evento. Todos los derechos reservados.</p>
+        <p>&copy; {currentYear} {marca.nombre} — {marca.eslogan}. Todos los derechos reservados.</p>
         <p><Link to="/aviso-de-privacidad" className="footer-legal-link">Aviso de privacidad</Link></p>
       </div>
     </footer>

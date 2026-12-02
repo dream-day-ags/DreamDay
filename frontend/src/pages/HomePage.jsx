@@ -13,6 +13,7 @@ import frontendLogger from '../utils/frontendLogger';
 import categoriasService from '../services/categoriasService';
 import serviciosService from '../services/serviciosService';
 import ServicioCard from '../components/servicios/ServicioCard';
+import marca from '../config/marca';
 import './HomePage.css';
 
 function HomePage() {
@@ -139,12 +140,12 @@ function HomePage() {
     <>
       {/* ========== HERO ========== */}
       <section className="hero" id="inicio">
-        <span className="decoration decoration-1">D</span>
-        <span className="decoration decoration-2">D</span>
+        <span className="decoration decoration-1">{marca.inicial}</span>
+        <span className="decoration decoration-2">{marca.inicial}</span>
         <div className="hero-content">
-          <p className="hero-pretitle">Todo para tu evento</p>
-          <h1 className="hero-brand">Dream Day</h1>
-          <p className="hero-tagline">Hacemos realidad tus sueños</p>
+          <p className="hero-pretitle">{marca.eslogan}</p>
+          <h1 className="hero-brand">{marca.nombre}</h1>
+          <p className="hero-tagline">{marca.tagline}</p>
           <p className="hero-description">
             Empresa de Aguascalientes especializada en ofrecer una experiencia
             completa para tu evento. Comida, bebidas, postres, inflables y mucho
@@ -260,8 +261,8 @@ function HomePage() {
             <div className="nosotros-image-decoration"></div>
             <div className="nosotros-image-main">
               <div className="placeholder">
-                <img src="/logo.png" alt="Logo Dream Day" className="dd-logo-img" />
-                <p>Dream Day</p>
+                <img src={marca.logo} alt={'Logo ' + marca.nombre} className="dd-logo-img" />
+                <p>{marca.nombre}</p>
               </div>
             </div>
           </div>
@@ -270,7 +271,7 @@ function HomePage() {
             <p className="section-subtitle">Conócenos</p>
             <h2 className="section-title">Nosotros</h2>
             <p>
-              En Dream Day, nos dedicamos a transformar tus ideas en eventos
+              En {marca.nombre}, nos dedicamos a transformar tus ideas en eventos
               inolvidables. Somos una empresa de Aguascalientes con pasión por
               ofrecer servicios de calidad para todo tipo de celebraciones.
             </p>
