@@ -499,3 +499,20 @@
     box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
   }
 }
+
+/* Botón de notificaciones (PWA) */
+.consultar-btn-notif {
+  margin-top: 0.6rem;
+  padding: 0.45rem 0.9rem;
+  border: 1.5px solid var(--cafe-claro, #c9a68d);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--cafe-claro, #c9a68d);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.consultar-btn-notif:hover {
+  background: var(--cafe-muy-claro, #f5ebe0);
+}

@@ -16,7 +16,7 @@ import {
   XCircle, Download, Mail, Hash, ArrowLeft, Send, Shield
 } from 'lucide-react';
 import marca from '../config/marca';
-import { revisarCambio } from '../utils/notificaciones';
+import { revisarCambio, soportaNotificaciones, permisoActual, pedirPermiso, notificar } from '../utils/notificaciones';
 import './ConsultarPage.css';
 
 var ESTADOS_INFO = {
@@ -40,6 +40,15 @@ function ConsultarPage() {
   var [cargando, setCargando] = useState(false);
   var [error, setError] = useState('');
   var [mensajeExito, setMensajeExito] = useState('');
+  var [permisoNotif, setPermisoNotif] = useState(permisoActual());
+
+  async function activarNotificaciones(cot) {
+    var r = await pedirPermiso();
+    setPermisoNotif(r);
+    if (r === 'granted') {
+      notificar('Notificaciones activadas', 'Te avisaremos cuando cambie el estado de ' + cot.codigoReferencia + '.', '/mi-cotizacion');
+    }
+  }
 
   async function buscarPorCodigo(e) {
     if (e) e.preventDefault();
@@ -108,6 +117,11 @@ function ConsultarPage() {
             </div>
           </div>
           <p className="consultar-estado-msg">{info.mensaje}</p>
+          {soportaNotificaciones() && permisoNotif === 'default' && (
+            <button type="button" className="consultar-btn-notif" onClick={function () { activarNotificaciones(cot); }}>
+              🔔 Avisarme cuando cambie el estado
+            </button>
+          )}
         </div>
 
         <div className="consultar-detalles-card">
